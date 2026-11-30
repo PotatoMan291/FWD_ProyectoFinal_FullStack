@@ -155,3 +155,40 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+
+
+# Dependencias
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Compilaciones
+dist/
+build/
+
+# Pruebas
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Credenciales
+credentials.json
+service-account.json
+*.pem
+*.key
+
+# Sistemas operativos
+.DS_Store
+Thumbs.db
+
+# Plataformas
+.vercel/
+
+# Archivos locales
+docs/local/
