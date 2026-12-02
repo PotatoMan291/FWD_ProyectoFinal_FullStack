@@ -30,11 +30,13 @@ const internalMenu = [
     label: "Predios",
     icon: MapPin,
     permission: "predios.leer",
+    path: "/predios",
   },
   {
     label: "Personas",
     icon: Users,
     permission: "personas.leer",
+    path: "/personas",
   },
   {
     label: "Censos",

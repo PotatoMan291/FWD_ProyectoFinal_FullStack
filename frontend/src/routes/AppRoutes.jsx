@@ -1,3 +1,6 @@
+import ResourcePage from "../pages/territorial/ResourcePage";
+import ResourceForm from "../pages/territorial/ResourceForm";
+import ResourceDetail from "../pages/territorial/ResourceDetail";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import LoginPage from "../pages/auth/LoginPage";
@@ -26,6 +29,22 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="predios.leer" />}>
+            <Route path="/predios" element={<ResourcePage key="predios" resource="predios" />} />
+            <Route path="/predios/:id" element={<ResourceDetail key="predios" resource="predios" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="predios.gestionar" />}>
+            <Route path="/predios/nuevo" element={<ResourceForm key="predios-new" resource="predios" />} />
+            <Route path="/predios/:id/editar" element={<ResourceForm key="predios-edit" resource="predios" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="personas.leer" />}>
+            <Route path="/personas" element={<ResourcePage key="personas" resource="personas" />} />
+            <Route path="/personas/:id" element={<ResourceDetail key="personas" resource="personas" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="personas.gestionar" />}>
+            <Route path="/personas/nuevo" element={<ResourceForm key="personas-new" resource="personas" />} />
+            <Route path="/personas/:id/editar" element={<ResourceForm key="personas-edit" resource="personas" />} />
+          </Route>
         </Route>
       </Route>
 
