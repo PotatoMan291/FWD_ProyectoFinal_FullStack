@@ -140,7 +140,7 @@ export default function Sidebar({ onNavigate }) {
 
   return (
     <aside className="bg-petroleo text-white w-64 h-full flex flex-col">
-      <div className="p-6 border-b border-white/10">
+      <div className="p-6 pr-12 border-b border-white/10">
         <p className="font-heading text-2xl font-bold">SIG-ZMT</p>
 
         <p className="text-white/70 text-xs mt-2">
