@@ -1,0 +1,743 @@
+// Bloque A
+
+Project SIG_ZMT {
+  database_type: 'PostgreSQL'
+  Note: 'Sistema Integrado de Gestion de la Zona Maritimo Terrestre'
+}
+
+Table roles {
+  id integer [pk, increment]
+  nombre varchar(50) [not null, unique]
+  descripcion text
+  activo boolean [not null, default: true]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table permisos {
+  id integer [pk, increment]
+  codigo varchar(100) [not null, unique]
+  descripcion text
+}
+
+Table rol_permisos {
+  rol_id integer [not null, ref: > roles.id]
+  permiso_id integer [not null, ref: > permisos.id]
+
+  indexes {
+    (rol_id, permiso_id) [pk]
+  }
+}
+
+Table usuarios {
+  id integer [pk, increment]
+  rol_id integer [not null, ref: > roles.id]
+  persona_id integer [unique, ref: > personas.id]
+  nombre varchar(150) [not null]
+  correo varchar(254) [not null, unique]
+  password_hash varchar(255)
+  activo boolean [not null, default: true]
+  ultimo_acceso timestamptz
+  token_version integer [not null, default: 0]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table tokens_recuperacion {
+  id integer [pk, increment]
+  usuario_id integer [not null, ref: > usuarios.id]
+  token_hash varchar(255) [not null, unique]
+  fecha_expiracion timestamptz [not null]
+  utilizado_at timestamptz
+  created_at timestamptz [default: `now()`]
+}
+
+// ==========================
+// ==========================
+
+// Bloque B
+
+Table distritos {
+  id integer [pk, increment]
+  nombre varchar(100) [not null, unique]
+  activo boolean [default: true]
+}
+
+Table predios {
+  id integer [pk, increment]
+  codigo varchar(50) [not null, unique]
+  distrito_id integer [not null, ref: > distritos.id]
+  sector varchar(150)
+  isla varchar(100)
+  ubicacion text
+  area_m2 decimal(14,2)
+  linderos text
+  referencia_catastral varchar(100)
+  uso_actual varchar(150)
+  latitud decimal(10,7)
+  longitud decimal(10,7)
+  observaciones text
+  activo boolean [not null, default: true]
+  creado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table personas {
+  id integer [pk, increment]
+  tipo_identificacion varchar(30) [not null]
+  identificacion varchar(30) [not null]
+  nombre varchar(100) [not null]
+  apellidos varchar(150)
+  correo varchar(254)
+  telefono varchar(30)
+  direccion text
+  activo boolean [default: true]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+
+  indexes {
+    (tipo_identificacion, identificacion) [unique]
+  }
+}
+
+Table predio_personas {
+  id integer [pk, increment]
+  predio_id integer [not null, ref: > predios.id]
+  persona_id integer [not null, ref: > personas.id]
+  condicion varchar(50) [not null]
+  fecha_inicio date [not null]
+  fecha_fin date
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table regimenes_juridicos {
+  id integer [pk, increment]
+  nombre varchar(150) [not null, unique]
+  descripcion text
+  activo boolean [default: true]
+}
+
+Table clasificaciones_predio {
+  id integer [pk, increment]
+  predio_id integer [not null, ref: > predios.id]
+  regimen_id integer [not null, ref: > regimenes_juridicos.id]
+  documento_id integer [ref: > documentos.id]
+  fundamento text [not null]
+  referencia_acto varchar(150)
+  fecha_validacion date [not null]
+  funcionario_id integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+}
+
+Table censos {
+  id integer [pk, increment]
+  codigo varchar(50) [not null, unique]
+  predio_id integer [not null, ref: > predios.id]
+  funcionario_id integer [not null, ref: > usuarios.id]
+  fecha_censo date [not null]
+  condicion_ocupacion varchar(100)
+  uso_observado varchar(150)
+  cantidad_ocupantes integer
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table censo_personas {
+  censo_id integer [not null, ref: > censos.id]
+  persona_id integer [not null, ref: > personas.id]
+  condicion_observada varchar(100)
+
+  indexes {
+    (censo_id, persona_id) [pk]
+  }
+}
+
+// ==============================
+// ==============================
+
+// Bloque C
+
+Table expedientes {
+  id integer [pk, increment]
+  codigo varchar(50) [not null, unique]
+  predio_id integer [not null, unique, ref: > predios.id]
+  responsable_id integer [ref: > usuarios.id]
+  fecha_apertura date [not null]
+  descripcion text
+  estado varchar(50) [not null, default: 'activo']
+  fecha_archivo date
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table expediente_accesos {
+  id integer [pk, increment]
+  expediente_id integer [not null, ref: > expedientes.id]
+  usuario_id integer [not null, ref: > usuarios.id]
+  autorizado_por integer [not null, ref: > usuarios.id]
+  activo boolean [default: true]
+  fecha_autorizacion timestamptz [default: `now()`]
+
+  indexes {
+    (expediente_id, usuario_id) [unique]
+  }
+}
+
+Table categorias_documento {
+  id integer [pk, increment]
+  nombre varchar(100) [not null, unique]
+  descripcion text
+  activo boolean [default: true]
+}
+
+Table documentos {
+  id integer [pk, increment]
+  expediente_id integer [not null, ref: > expedientes.id]
+  tramite_id integer [ref: > tramites.id]
+  categoria_id integer [not null, ref: > categorias_documento.id]
+  titulo varchar(200) [not null]
+  descripcion text
+  visible_solicitante boolean [not null, default: false]
+  activo boolean [default: true]
+  creado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table versiones_documento {
+  id integer [pk, increment]
+  documento_id integer [not null, ref: > documentos.id]
+  numero_version integer [not null]
+  nombre_archivo varchar(255) [not null]
+  storage_path text [not null, unique]
+  mime_type varchar(100)
+  tamano_bytes bigint
+  checksum varchar(64)
+  cargado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+
+  indexes {
+    (documento_id, numero_version) [unique]
+  }
+}
+
+Table censo_documentos {
+  censo_id integer [not null, ref: > censos.id]
+  documento_id integer [not null, ref: > documentos.id]
+
+  indexes {
+    (censo_id, documento_id) [pk]
+  }
+}
+
+// ==============================
+// ==============================
+
+// Bloque D
+
+Table tipos_tramite {
+  id integer [pk, increment]
+  nombre varchar(150) [not null, unique]
+  descripcion text
+  activo boolean [default: true]
+}
+
+Table estados_tramite {
+  id integer [pk, increment]
+  nombre varchar(100) [not null, unique]
+  descripcion text
+  color varchar(7)
+  activo boolean [default: true]
+}
+
+Table transiciones_estado {
+  id integer [pk, increment]
+  tipo_tramite_id integer [not null, ref: > tipos_tramite.id]
+  estado_origen_id integer [not null, ref: > estados_tramite.id]
+  estado_destino_id integer [not null, ref: > estados_tramite.id]
+
+  indexes {
+    (tipo_tramite_id, estado_origen_id, estado_destino_id) [unique]
+  }
+}
+
+Table tramites {
+  id integer [pk, increment]
+  codigo varchar(50) [not null, unique]
+  expediente_id integer [not null, ref: > expedientes.id]
+  tipo_tramite_id integer [not null, ref: > tipos_tramite.id]
+  solicitante_id integer [not null, ref: > personas.id]
+  responsable_id integer [ref: > usuarios.id]
+  estado_id integer [not null, ref: > estados_tramite.id]
+  fecha_ingreso date [not null]
+  fecha_limite date
+  descripcion text
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table requisitos {
+  id integer [pk, increment]
+  tipo_tramite_id integer [not null, ref: > tipos_tramite.id]
+  nombre varchar(200) [not null]
+  descripcion text
+  obligatorio boolean [default: true]
+  orden integer
+  activo boolean [default: true]
+}
+
+Table tramite_requisitos {
+  id integer [pk, increment]
+  tramite_id integer [not null, ref: > tramites.id]
+  requisito_id integer [not null, ref: > requisitos.id]
+  estado varchar(30) [not null, default: 'pendiente']
+  fecha_recepcion date
+  fecha_vencimiento date
+  observaciones text
+  revisado_por integer [ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+
+  indexes {
+    (tramite_id, requisito_id) [unique]
+  }
+}
+
+Table requisito_documentos {
+  tramite_requisito_id integer [not null, ref: > tramite_requisitos.id]
+  documento_id integer [not null, ref: > documentos.id]
+
+  indexes {
+    (tramite_requisito_id, documento_id) [pk]
+  }
+}
+
+Table historial_estados {
+  id integer [pk, increment]
+  tramite_id integer [not null, ref: > tramites.id]
+  estado_anterior_id integer [ref: > estados_tramite.id]
+  estado_nuevo_id integer [not null, ref: > estados_tramite.id]
+  usuario_id integer [not null, ref: > usuarios.id]
+  observaciones text
+  visible_solicitante boolean [default: false]
+  created_at timestamptz [default: `now()`]
+}
+
+Table revisiones_tecnicas {
+  id integer [pk, increment]
+  tramite_id integer [not null, ref: > tramites.id]
+  tipo_revision varchar(100)
+  dependencia varchar(150)
+  numero_oficio varchar(100)
+  fecha_remision date
+  fecha_respuesta date
+  resultado text
+  estado varchar(50)
+  documento_id integer [ref: > documentos.id]
+  registrado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table gestiones_concejo {
+  id integer [pk, increment]
+  tramite_id integer [not null, ref: > tramites.id]
+  numero_oficio varchar(100)
+  fecha_remision date
+  comision varchar(150)
+  numero_sesion varchar(100)
+  fecha_sesion date
+  numero_acuerdo varchar(100)
+  resultado text
+  estado varchar(50)
+  documento_id integer [ref: > documentos.id]
+  registrado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table gestiones_planificacion {
+  id integer [pk, increment]
+  tramite_id integer [not null, ref: > tramites.id]
+  numero_oficio varchar(100)
+  solicitud_criterio text
+  fecha_remision date
+  fecha_respuesta date
+  respuesta text
+  estado varchar(50)
+  documento_id integer [ref: > documentos.id]
+  registrado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+// ==============================
+// ==============================
+
+// Bloque E
+
+Table concesiones {
+  id integer [pk, increment]
+  codigo varchar(50) [not null, unique]
+  predio_id integer [not null, ref: > predios.id]
+  tramite_id integer [ref: > tramites.id]
+  numero_resolucion varchar(100)
+  fecha_registro date [not null]
+  fecha_inicio date
+  fecha_vencimiento date
+  estado varchar(50)
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table concesion_personas {
+  concesion_id integer [not null, ref: > concesiones.id]
+  persona_id integer [not null, ref: > personas.id]
+
+  indexes {
+    (concesion_id, persona_id) [pk]
+  }
+}
+
+Table avaluos {
+  id integer [pk, increment]
+  concesion_id integer [not null, ref: > concesiones.id]
+  numero_avaluo varchar(100)
+  monto decimal(14,2) [not null]
+  fecha_avaluo date [not null]
+  fecha_vencimiento date
+  documento_id integer [ref: > documentos.id]
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table contratos {
+  id integer [pk, increment]
+  concesion_id integer [not null, ref: > concesiones.id]
+  numero_contrato varchar(100)
+  fecha_firma date
+  fecha_inicio date
+  fecha_vencimiento date
+  documento_id integer [ref: > documentos.id]
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table canones {
+  id integer [pk, increment]
+  concesion_id integer [not null, ref: > concesiones.id]
+  periodo integer [not null]
+  monto decimal(14,2) [not null]
+  fecha_vencimiento date
+  estado varchar(50)
+  observaciones text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+
+  indexes {
+    (concesion_id, periodo) [unique]
+  }
+}
+
+Table comprobantes_pago {
+  id integer [pk, increment]
+  canon_id integer [not null, ref: > canones.id]
+  referencia varchar(150) [not null]
+  monto decimal(14,2) [not null]
+  fecha_pago date
+  documento_id integer [ref: > documentos.id]
+  registrado_por integer [not null, ref: > usuarios.id]
+  created_at timestamptz [default: `now()`]
+}
+
+// ==============================
+// ==============================
+
+// Bloque F
+
+Table planes_reguladores {
+  id integer [pk, increment]
+  distrito_id integer [ref: > distritos.id]
+  nombre varchar(200) [not null]
+  sector varchar(150)
+  descripcion text
+  activo boolean [default: true]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table versiones_plan {
+  id integer [pk, increment]
+  plan_id integer [not null, ref: > planes_reguladores.id]
+  version varchar(50) [not null]
+  fecha_publicacion date
+  fuente_oficial text
+  storage_path text
+  zonificacion text
+  usos_registrados text
+  observaciones text
+  created_at timestamptz [default: `now()`]
+
+  indexes {
+    (plan_id, version) [unique]
+  }
+}
+
+Table solicitudes_servicios {
+  id integer [pk, increment]
+  tramite_id integer [not null, unique, ref: > tramites.id]
+  tipo_servicio varchar(50) [not null]
+  institucion varchar(150)
+  isla varchar(100)
+  fecha_remision date
+  fecha_respuesta date
+  respuesta text
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table notificaciones {
+  id integer [pk, increment]
+  usuario_id integer [not null, ref: > usuarios.id]
+  tramite_id integer [ref: > tramites.id]
+  tipo varchar(50)
+  titulo varchar(200) [not null]
+  mensaje text [not null]
+  leida_at timestamptz
+  clave_evento varchar(200) [unique]
+  created_at timestamptz [default: `now()`]
+}
+
+Table envios_notificacion {
+  id integer [pk, increment]
+  notificacion_id integer [not null, ref: > notificaciones.id]
+  canal varchar(50) [not null]
+  estado varchar(50) [not null]
+  referencia_externa varchar(255)
+  fecha_envio timestamptz
+  created_at timestamptz [default: `now()`]
+}
+
+// ==============================
+// ==============================
+
+// Bloque G
+
+Table agentes_ia {
+  id integer [pk, increment]
+  codigo varchar(20) [not null, unique]
+  nombre varchar(150) [not null]
+  descripcion text
+  activo boolean [default: true]
+}
+
+Table ejecuciones_ia {
+  id integer [pk, increment]
+  agente_id integer [not null, ref: > agentes_ia.id]
+  usuario_id integer [not null, ref: > usuarios.id]
+  expediente_id integer [ref: > expedientes.id]
+  entrada_resumen text
+  resultado_resumen text
+  proveedor varchar(50)
+  modelo varchar(100)
+  estado varchar(30)
+  duracion_ms integer
+  tokens_entrada integer
+  tokens_salida integer
+  error_codigo varchar(100)
+  created_at timestamptz [default: `now()`]
+}
+
+Table fuentes_conocimiento {
+  id integer [pk, increment]
+  nombre varchar(255) [not null]
+  descripcion text
+  origen varchar(50)
+  drive_file_id varchar(255) [unique]
+  hash_contenido varchar(64)
+  fecha_sincronizacion timestamptz
+  activo boolean [default: true]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table fragmentos_conocimiento {
+  id bigint [pk, increment]
+  fuente_id integer [not null, ref: > fuentes_conocimiento.id]
+  numero_fragmento integer [not null]
+  contenido text [not null]
+  pagina integer
+  embedding vector
+  modelo_embedding varchar(100)
+  created_at timestamptz [default: `now()`]
+
+  indexes {
+    (fuente_id, numero_fragmento) [unique]
+  }
+}
+
+Table workflows {
+  id integer [pk, increment]
+  codigo varchar(20) [not null, unique]
+  nombre varchar(150) [not null]
+  descripcion text
+  activo boolean [default: true]
+}
+
+Table ejecuciones_workflow {
+  id integer [pk, increment]
+  workflow_id integer [not null, ref: > workflows.id]
+  referencia_externa varchar(255)
+  clave_evento varchar(200) [unique]
+  estado varchar(50)
+  resultado_resumen text
+  fecha_inicio timestamptz
+  fecha_fin timestamptz
+  created_at timestamptz [default: `now()`]
+}
+
+// ==============================
+// ==============================
+
+// Bloque H
+
+Table bitacora_auditoria {
+  id bigint [pk, increment]
+  usuario_id integer [ref: > usuarios.id]
+  accion varchar(100) [not null]
+  entidad varchar(100)
+  entidad_id varchar(100)
+  datos_anteriores jsonb
+  datos_nuevos jsonb
+  created_at timestamptz [default: `now()`]
+}
+
+Table politicas {
+  id integer [pk, increment]
+  tipo varchar(50) [not null]
+  version varchar(20) [not null]
+  titulo varchar(200) [not null]
+  contenido text [not null]
+  fecha_publicacion timestamptz
+  activa boolean [default: false]
+  created_at timestamptz [default: `now()`]
+
+  indexes {
+    (tipo, version) [unique]
+  }
+}
+
+Table consentimientos {
+  id integer [pk, increment]
+  usuario_id integer [not null, ref: > usuarios.id]
+  politica_id integer [not null, ref: > politicas.id]
+  fecha_aceptacion timestamptz [default: `now()`]
+
+  indexes {
+    (usuario_id, politica_id) [unique]
+  }
+}
+
+Table solicitudes_baja {
+  id integer [pk, increment]
+  usuario_id integer [not null, ref: > usuarios.id]
+  motivo text
+  identidad_verificada_at timestamptz
+  estado varchar(50) [default: 'pendiente']
+  procesado_por integer [ref: > usuarios.id]
+  fecha_resolucion timestamptz
+  datos_conservados text
+  fundamento_retencion text
+  resultado text
+  fecha_notificacion timestamptz
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+//========================
+//========================
+
+// Ordenamiento
+
+TableGroup seguridad {
+  roles
+  permisos
+  rol_permisos
+  usuarios
+  tokens_recuperacion
+}
+
+TableGroup registro_territorial {
+  distritos
+  predios
+  personas
+  predio_personas
+  regimenes_juridicos
+  clasificaciones_predio
+  censos
+  censo_personas
+}
+
+TableGroup expedientes_documentos {
+  expedientes
+  expediente_accesos
+  categorias_documento
+  documentos
+  versiones_documento
+  censo_documentos
+}
+
+TableGroup gestion_tramites {
+  tipos_tramite
+  estados_tramite
+  transiciones_estado
+  tramites
+  requisitos
+  tramite_requisitos
+  requisito_documentos
+  historial_estados
+  revisiones_tecnicas
+  gestiones_concejo
+  gestiones_planificacion
+}
+
+TableGroup gestion_concesiones {
+  concesiones
+  concesion_personas
+  avaluos
+  contratos
+  canones
+  comprobantes_pago
+}
+
+TableGroup servicios_complementarios {
+  planes_reguladores
+  versiones_plan
+  solicitudes_servicios
+  notificaciones
+  envios_notificacion
+}
+
+TableGroup inteligencia_artificial {
+  agentes_ia
+  ejecuciones_ia
+  fuentes_conocimiento
+  fragmentos_conocimiento
+  workflows
+  ejecuciones_workflow
+}
+
+TableGroup gobernanza {
+  bitacora_auditoria
+  politicas
+  consentimientos
+  solicitudes_baja
+}

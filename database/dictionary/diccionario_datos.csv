@@ -1,0 +1,101 @@
+tabla,posicion,columna,tipo_dato,longitud,precision,escala,permite_nulos,valor_predeterminado,llave_primaria,llave_foranea
+agentes_ia,1,id,integer,null,32,0,NO,null,Sí,No
+agentes_ia,2,codigo,character varying,20,null,null,NO,null,No,No
+agentes_ia,3,nombre,character varying,150,null,null,NO,null,No,No
+agentes_ia,4,descripcion,text,null,null,null,YES,null,No,No
+agentes_ia,5,activo,boolean,null,null,null,YES,true,No,No
+avaluos,1,id,integer,null,32,0,NO,null,Sí,No
+avaluos,2,concesion_id,integer,null,32,0,NO,null,No,Sí
+avaluos,3,numero_avaluo,character varying,100,null,null,YES,null,No,No
+avaluos,4,monto,numeric,null,14,2,NO,null,No,No
+avaluos,5,fecha_avaluo,date,null,null,null,NO,null,No,No
+avaluos,6,fecha_vencimiento,date,null,null,null,YES,null,No,No
+avaluos,7,documento_id,integer,null,32,0,YES,null,No,Sí
+avaluos,8,observaciones,text,null,null,null,YES,null,No,No
+avaluos,9,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+avaluos,10,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+bitacora_auditoria,1,id,bigint,null,64,0,NO,null,Sí,No
+bitacora_auditoria,2,usuario_id,integer,null,32,0,YES,null,No,Sí
+bitacora_auditoria,3,accion,character varying,100,null,null,NO,null,No,No
+bitacora_auditoria,4,entidad,character varying,100,null,null,YES,null,No,No
+bitacora_auditoria,5,entidad_id,character varying,100,null,null,YES,null,No,No
+bitacora_auditoria,6,datos_anteriores,jsonb,null,null,null,YES,null,No,No
+bitacora_auditoria,7,datos_nuevos,jsonb,null,null,null,YES,null,No,No
+bitacora_auditoria,8,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+canones,1,id,integer,null,32,0,NO,null,Sí,No
+canones,2,concesion_id,integer,null,32,0,NO,null,No,Sí
+canones,3,periodo,integer,null,32,0,NO,null,No,No
+canones,4,monto,numeric,null,14,2,NO,null,No,No
+canones,5,fecha_vencimiento,date,null,null,null,YES,null,No,No
+canones,6,estado,character varying,50,null,null,YES,null,No,No
+canones,7,observaciones,text,null,null,null,YES,null,No,No
+canones,8,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+canones,9,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+categorias_documento,1,id,integer,null,32,0,NO,null,Sí,No
+categorias_documento,2,nombre,character varying,100,null,null,NO,null,No,No
+categorias_documento,3,descripcion,text,null,null,null,YES,null,No,No
+categorias_documento,4,activo,boolean,null,null,null,YES,true,No,No
+censo_documentos,1,censo_id,integer,null,32,0,NO,null,Sí,Sí
+censo_documentos,2,documento_id,integer,null,32,0,NO,null,Sí,Sí
+censo_personas,1,censo_id,integer,null,32,0,NO,null,Sí,Sí
+censo_personas,2,persona_id,integer,null,32,0,NO,null,Sí,Sí
+censo_personas,3,condicion_observada,character varying,100,null,null,YES,null,No,No
+censos,1,id,integer,null,32,0,NO,null,Sí,No
+censos,2,codigo,character varying,50,null,null,NO,null,No,No
+censos,3,predio_id,integer,null,32,0,NO,null,No,Sí
+censos,4,funcionario_id,integer,null,32,0,NO,null,No,Sí
+censos,5,fecha_censo,date,null,null,null,NO,null,No,No
+censos,6,condicion_ocupacion,character varying,100,null,null,YES,null,No,No
+censos,7,uso_observado,character varying,150,null,null,YES,null,No,No
+censos,8,cantidad_ocupantes,integer,null,32,0,YES,null,No,No
+censos,9,observaciones,text,null,null,null,YES,null,No,No
+censos,10,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+censos,11,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+clasificaciones_predio,1,id,integer,null,32,0,NO,null,Sí,No
+clasificaciones_predio,2,predio_id,integer,null,32,0,NO,null,No,Sí
+clasificaciones_predio,3,regimen_id,integer,null,32,0,NO,null,No,Sí
+clasificaciones_predio,4,documento_id,integer,null,32,0,YES,null,No,Sí
+clasificaciones_predio,5,fundamento,text,null,null,null,NO,null,No,No
+clasificaciones_predio,6,referencia_acto,character varying,150,null,null,YES,null,No,No
+clasificaciones_predio,7,fecha_validacion,date,null,null,null,NO,null,No,No
+clasificaciones_predio,8,funcionario_id,integer,null,32,0,NO,null,No,Sí
+clasificaciones_predio,9,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+comprobantes_pago,1,id,integer,null,32,0,NO,null,Sí,No
+comprobantes_pago,2,canon_id,integer,null,32,0,NO,null,No,Sí
+comprobantes_pago,3,referencia,character varying,150,null,null,NO,null,No,No
+comprobantes_pago,4,monto,numeric,null,14,2,NO,null,No,No
+comprobantes_pago,5,fecha_pago,date,null,null,null,YES,null,No,No
+comprobantes_pago,6,documento_id,integer,null,32,0,YES,null,No,Sí
+comprobantes_pago,7,registrado_por,integer,null,32,0,NO,null,No,Sí
+comprobantes_pago,8,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+concesion_personas,1,concesion_id,integer,null,32,0,NO,null,Sí,Sí
+concesion_personas,2,persona_id,integer,null,32,0,NO,null,Sí,Sí
+concesiones,1,id,integer,null,32,0,NO,null,Sí,No
+concesiones,2,codigo,character varying,50,null,null,NO,null,No,No
+concesiones,3,predio_id,integer,null,32,0,NO,null,No,Sí
+concesiones,4,tramite_id,integer,null,32,0,YES,null,No,Sí
+concesiones,5,numero_resolucion,character varying,100,null,null,YES,null,No,No
+concesiones,6,fecha_registro,date,null,null,null,NO,null,No,No
+concesiones,7,fecha_inicio,date,null,null,null,YES,null,No,No
+concesiones,8,fecha_vencimiento,date,null,null,null,YES,null,No,No
+concesiones,9,estado,character varying,50,null,null,YES,null,No,No
+concesiones,10,observaciones,text,null,null,null,YES,null,No,No
+concesiones,11,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+concesiones,12,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+consentimientos,1,id,integer,null,32,0,NO,null,Sí,No
+consentimientos,2,usuario_id,integer,null,32,0,NO,null,No,Sí
+consentimientos,3,politica_id,integer,null,32,0,NO,null,No,Sí
+consentimientos,4,fecha_aceptacion,timestamp with time zone,null,null,null,YES,now(),No,No
+contratos,1,id,integer,null,32,0,NO,null,Sí,No
+contratos,2,concesion_id,integer,null,32,0,NO,null,No,Sí
+contratos,3,numero_contrato,character varying,100,null,null,YES,null,No,No
+contratos,4,fecha_firma,date,null,null,null,YES,null,No,No
+contratos,5,fecha_inicio,date,null,null,null,YES,null,No,No
+contratos,6,fecha_vencimiento,date,null,null,null,YES,null,No,No
+contratos,7,documento_id,integer,null,32,0,YES,null,No,Sí
+contratos,8,observaciones,text,null,null,null,YES,null,No,No
+contratos,9,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
+contratos,10,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+distritos,1,id,integer,null,32,0,NO,null,Sí,No
+distritos,2,nombre,character varying,100,null,null,NO,null,No,No
+distritos,3,activo,boolean,null,null,null,YES,true,No,No
