@@ -8,6 +8,7 @@ const rateLimit = require("express-rate-limit");
 
 const healthRoutes = require("./routes/health.routes");
 const authRoutes = require('./routes/auth.routes');
+const territorialRoutes = require('./routes/territorial.routes');
 
 const { notFound, errorHandler } = require("./middlewares/error.middleware");
 
@@ -86,6 +87,7 @@ app.get("/api/ping", (req, res) => {
 app.use("/api/health", healthRoutes);
 
 app.use('/api/auth', authRoutes);
+app.use('/api/territorial', territorialRoutes);
 
 // Manejo de errores
 app.use(notFound);
