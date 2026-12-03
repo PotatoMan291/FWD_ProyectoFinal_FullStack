@@ -1,3 +1,4 @@
+import {confirmLogout,notifyError} from "../ui/Feedback";
 import {
   LayoutDashboard,
   MapPin,
@@ -133,10 +134,13 @@ export default function Sidebar({ onNavigate }) {
   const menu = applicant ? applicantMenu : internalMenu;
 
   const handleLogout = async () => {
+    onNavigate?.();
+    const result = await confirmLogout();
+    if (!result.isConfirmed) return;
     const closed = await logout();
 
     if (!closed) {
-      window.alert(
+      void notifyError(
         "La sesión local se cerró, pero no fue posible invalidar el token en el servidor.",
       );
     }

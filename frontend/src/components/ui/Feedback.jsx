@@ -6,3 +6,7 @@ export function Loading({label='Cargando registros...'}) {return <div role="stat
 const theme=()=>({customClass:{popup:'sig-alert'},confirmButtonColor:'#187B89'});
 export const notifySuccess=(text='Operación registrada correctamente.')=>Swal.fire({...theme(),icon:'success',title:'Operación exitosa',text,confirmButtonText:'Aceptar'});
 export const notifyError=text=>Swal.fire({...theme(),icon:'error',title:'No se pudo completar',text,confirmButtonText:'Aceptar'});
+
+export const notifyLogin=()=>Swal.fire({...theme(),icon:'success',title:'Inicio de sesión exitoso',text:'Bienvenido a SIG-ZMT.',confirmButtonText:'Continuar'});
+export const notifyRegistration=()=>Swal.fire({...theme(),icon:'success',title:'Cuenta creada',text:'Ya puedes iniciar sesión.',confirmButtonText:'Aceptar'});
+export const confirmLogout=()=>Swal.fire({...theme(),icon:'question',title:'¿Cerrar sesión?',text:'Deberás iniciar sesión nuevamente.',showCancelButton:true,confirmButtonText:'Sí, cerrar sesión',cancelButtonText:'Cancelar',focusCancel:true,returnFocus:false});
