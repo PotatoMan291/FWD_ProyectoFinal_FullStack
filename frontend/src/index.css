@@ -118,3 +118,10 @@ html[data-sig-theme="contrast"] :focus-visible {outline-color:#ffff00}
 html[data-sig-large="true"] {font-size:112.5%}
 html[data-sig-large="true"] body {font-size:1rem}
 html[data-sig-motion="true"] *,html[data-sig-motion="true"] *::before,html[data-sig-motion="true"] *::after {animation-duration:0.01ms!important;transition-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+
+/* Panel de acceso: logotipo original transparente sobre superficie clara. */
+.sig-auth-brand { background:var(--color-surface);color:var(--color-text);border-right:1px solid var(--color-borde); }
+html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-auth-logo {filter:brightness(0) invert(1);}
+html[data-sig-theme="contrast"] .bg-petroleo {background:#000;border-color:#fff;}
+html[data-sig-theme="contrast"] .bg-turquesa {background:#ffff00;color:#000;}
+html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-alert :is(.swal2-title,.swal2-html-container) {color:var(--color-text);}

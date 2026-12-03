@@ -89,6 +89,7 @@ app.use("/api/health", healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/territorial', territorialRoutes);
 app.use('/api/administrativo', require('./routes/administrative.routes'));
+app.use('/api/documentos', require('./routes/documents.routes'));
 
 // Manejo de errores
 app.use(notFound);

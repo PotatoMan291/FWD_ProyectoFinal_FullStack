@@ -1,3 +1,4 @@
+import {notifyRegistration} from "../../components/ui/Feedback";
 import { useEffect, useState } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -88,6 +89,7 @@ export default function RegisterPage() {
         politicas_aceptadas: accepted,
       });
 
+      await notifyRegistration();
       navigate("/login", {
         replace: true,
       });

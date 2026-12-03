@@ -37,6 +37,7 @@ export default function DashboardLayout() {
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
+      if (document.querySelector(".swal2-container")) return;
       if (event.key === "Escape") {
         setMenuOpen(false);
 
