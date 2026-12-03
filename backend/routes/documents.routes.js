@@ -1,0 +1,14 @@
+const router=require('express').Router();
+const multer=require('multer');
+const {authenticate,authorizePermissions:p}=require('../middlewares/auth.middleware');
+const s=require('../services/documents.service');
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:6*1024*1024,files:1,fields:8,fieldSize:8192,parts:10}}).single('archivo');
+const handle=(fn,status=200)=>async(req,res)=>{try{res.status(status).json({success:true,data:await fn(req)})}catch(e){res.status(e.status||500).json({success:false,message:e.status?e.message:'No fue posible completar la operación'})}};
+router.use(authenticate,p('expedientes.leer','documentos.leer'));
+router.get('/:e/catalogos',handle(r=>s.catalogs(r.params.e)));
+router.get('/:e',handle(r=>s.list(r.params.e)));
+router.post('/:e',p('documentos.gestionar'),upload,handle(r=>s.upload(r.params.e,r.body,r.file,r.user),201));
+router.post('/:e/:d/versiones',p('documentos.gestionar'),upload,handle(r=>s.upload(r.params.e,r.body,r.file,r.user,r.params.d),201));
+router.get('/:e/:d/versiones/:v',async(r,res)=>{try{const x=await s.download(r.params.e,r.params.d,r.params.v);res.set('Cache-Control','private, no-store');res.attachment(x.name);res.type('application/octet-stream').send(x.buffer)}catch(e){res.status(e.status||500).json({success:false,message:e.status?e.message:'No fue posible descargar el archivo'})}});
+router.use((err,req,res,next)=>{if(err instanceof multer.MulterError)return res.status(err.code==='LIMIT_FILE_SIZE'?413:400).json({success:false,message:'Archivo demasiado grande o formulario inválido'});next(err)});
+module.exports=router;

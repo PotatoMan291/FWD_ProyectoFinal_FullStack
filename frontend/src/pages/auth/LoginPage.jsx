@@ -1,3 +1,4 @@
+import {notifyLogin} from "../../components/ui/Feedback";
 import { useState } from "react";
 
 import { Link, Navigate, useNavigate } from "react-router-dom";
@@ -33,6 +34,7 @@ export default function LoginPage() {
 
     try {
       await login(form);
+      void notifyLogin();
 
       navigate("/dashboard", {
         replace: true,
