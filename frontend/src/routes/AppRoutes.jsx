@@ -1,3 +1,4 @@
+import AdministrativePage from '../pages/administrative/AdministrativePage';
 import ResourcePage from "../pages/territorial/ResourcePage";
 import ResourceForm from "../pages/territorial/ResourceForm";
 import ResourceDetail from "../pages/territorial/ResourceDetail";
@@ -29,6 +30,22 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="expedientes.leer" />}>
+            <Route path="/expedientes" element={<AdministrativePage key="expedientes-list" resource="expedientes" />} />
+            <Route path="/expedientes/:id" element={<AdministrativePage key="expedientes-detail" resource="expedientes" mode="detail" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="expedientes.gestionar" />}>
+            <Route path="/expedientes/nuevo" element={<AdministrativePage key="expedientes-new" resource="expedientes" mode="new" />} />
+            <Route path="/expedientes/:id/editar" element={<AdministrativePage key="exp-edit" resource="expedientes" mode="edit" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="tramites.leer" />}>
+            <Route path="/tramites" element={<AdministrativePage key="tramites-list" resource="tramites" />} />
+            <Route path="/tramites/:id" element={<AdministrativePage key="tramites-detail" resource="tramites" mode="detail" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="tramites.gestionar" />}>
+            <Route path="/tramites/nuevo" element={<AdministrativePage key="tramites-new" resource="tramites" mode="new" />} />
+          </Route>
+
           <Route element={<ProtectedRoute permission="predios.leer" />}>
             <Route path="/predios" element={<ResourcePage key="predios" resource="predios" />} />
             <Route path="/predios/:id" element={<ResourceDetail key="predios" resource="predios" />} />
