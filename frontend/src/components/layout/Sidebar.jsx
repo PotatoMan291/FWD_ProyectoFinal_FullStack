@@ -45,11 +45,13 @@ const internalMenu = [
   },
   {
     label: "Expedientes",
+    path: "/expedientes",
     icon: FolderOpen,
     permission: "expedientes.leer",
   },
   {
     label: "Trámites",
+    path: "/tramites",
     icon: FileText,
     permission: "tramites.leer",
   },

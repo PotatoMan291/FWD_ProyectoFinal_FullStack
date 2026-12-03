@@ -1,5 +1,6 @@
 import { Menu, UserCircle } from "lucide-react";
 
+import Accessibility from "../ui/Accessibility";
 import useAuth from "../../hooks/useAuth";
 
 const roleLabels = {
@@ -45,6 +46,7 @@ export default function Header({ onMenu, menuOpen, menuButtonRef }) {
           <p className="text-xs text-muted">{roleLabels[user.rol]}</p>
         </div>
 
+        <Accessibility />
         <UserCircle size={35} className="text-turquesa shrink-0" />
       </div>
     </header>
