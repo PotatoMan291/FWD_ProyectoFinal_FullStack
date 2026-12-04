@@ -94,6 +94,8 @@ app.use('/api/documentos', require('./routes/documents.routes'));
 app.use('/api/seguimiento', require('./routes/followup.routes'));
 app.use('/api/concesiones', require('./routes/concessions.routes'));
 
+app.use('/api/portal', require('./routes/portal.routes'));
+
 // Manejo de errores
 app.use(notFound);
 app.use(errorHandler);
