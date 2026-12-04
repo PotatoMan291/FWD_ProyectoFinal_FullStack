@@ -1,3 +1,4 @@
+import FollowupPage from '../pages/followup/FollowupPage';
 import AdministrativePage from '../pages/administrative/AdministrativePage';
 import ResourcePage from "../pages/territorial/ResourcePage";
 import ResourceForm from "../pages/territorial/ResourceForm";
@@ -30,6 +31,22 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="censos.leer" />}><Route path="/censos" element={<FollowupPage key="censos-list" resource="censos" mode="list" />} /></Route>
+          <Route element={<ProtectedRoute permission="censos.leer" />}><Route path="/censos/:id" element={<FollowupPage key="censos-detail" resource="censos" mode="detail" />} /></Route>
+          <Route element={<ProtectedRoute permission="censos.gestionar" />}><Route path="/censos/nuevo" element={<FollowupPage key="censos-new" resource="censos" mode="new" />} /></Route>
+          <Route element={<ProtectedRoute permission="censos.gestionar" />}><Route path="/censos/:id/editar" element={<FollowupPage key="censos-edit" resource="censos" mode="edit" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/tecnica" element={<FollowupPage key="tecnica-list" resource="tecnica" mode="list" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/tecnica/:id" element={<FollowupPage key="tecnica-detail" resource="tecnica" mode="detail" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/tecnica/nuevo" element={<FollowupPage key="tecnica-new" resource="tecnica" mode="new" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/tecnica/:id/editar" element={<FollowupPage key="tecnica-edit" resource="tecnica" mode="edit" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/concejo" element={<FollowupPage key="concejo-list" resource="concejo" mode="list" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/concejo/:id" element={<FollowupPage key="concejo-detail" resource="concejo" mode="detail" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/concejo/nuevo" element={<FollowupPage key="concejo-new" resource="concejo" mode="new" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/concejo/:id/editar" element={<FollowupPage key="concejo-edit" resource="concejo" mode="edit" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/planificacion" element={<FollowupPage key="planificacion-list" resource="planificacion" mode="list" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/planificacion/:id" element={<FollowupPage key="planificacion-detail" resource="planificacion" mode="detail" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/planificacion/nuevo" element={<FollowupPage key="planificacion-new" resource="planificacion" mode="new" />} /></Route>
+          <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/planificacion/:id/editar" element={<FollowupPage key="planificacion-edit" resource="planificacion" mode="edit" />} /></Route>
           <Route element={<ProtectedRoute permission="expedientes.leer" />}>
             <Route path="/expedientes" element={<AdministrativePage key="expedientes-list" resource="expedientes" />} />
             <Route path="/expedientes/:id" element={<AdministrativePage key="expedientes-detail" resource="expedientes" mode="detail" />} />

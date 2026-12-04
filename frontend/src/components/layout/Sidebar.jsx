@@ -41,6 +41,7 @@ const internalMenu = [
   },
   {
     label: "Censos",
+    path: "/censos",
     icon: ClipboardList,
     permission: "censos.leer",
   },
@@ -58,6 +59,7 @@ const internalMenu = [
   },
   {
     label: "Seguimiento institucional",
+    path: "/seguimiento/tecnica",
     icon: Building2,
     permission: "seguimiento.leer",
   },
