@@ -22,6 +22,7 @@ import { NavLink } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 const internalMenu = [
+  {label:"Accesos de solicitantes", icon:ShieldCheck, permission:"expedientes.gestionar", path:"/portal/gestion"},
   {
     label: "Inicio",
     icon: LayoutDashboard,
@@ -78,6 +79,7 @@ const internalMenu = [
     label: "Notificaciones",
     icon: Bell,
     permission: "notificaciones.leer",
+    path: "/notificaciones",
   },
   {
     label: "Reportes",
@@ -109,11 +111,13 @@ const applicantMenu = [
   },
   {
     label: "Mis expedientes",
+    path: "/portal/expedientes",
     icon: FolderOpen,
     permission: "portal.consultar",
   },
   {
     label: "Mis requisitos",
+    path: "/portal/requisitos",
     icon: ClipboardList,
     permission: "portal.consultar",
   },
@@ -121,6 +125,7 @@ const applicantMenu = [
     label: "Notificaciones",
     icon: Bell,
     permission: "notificaciones.leer",
+    path: "/notificaciones",
   },
   {
     label: "Mi perfil",

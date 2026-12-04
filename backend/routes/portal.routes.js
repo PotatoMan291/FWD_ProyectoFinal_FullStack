@@ -1,0 +1,16 @@
+const router = require('express').Router();
+const {authenticate, authorizePermissions: p, authorizeRoles: roles}=require('../middlewares/auth.middleware');
+const s=require('../services/portal.service');
+const handle=(fn)=>async(req,res,next)=>{try{res.set('Cache-Control','private, no-store');res.json({success:true,data:await fn(req)});}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}};
+router.use(authenticate);
+router.get('/expedientes',roles('solicitante'),p('portal.consultar'),handle(r=>s.list(r.user.id)));
+router.get('/expedientes/:id',roles('solicitante'),p('portal.consultar'),handle(r=>s.detail(r.user.id,r.params.id)));
+router.get('/requisitos',roles('solicitante'),p('portal.consultar'),handle(r=>s.requirements(r.user.id)));
+router.get('/expedientes/:id/documentos/:d/versiones/:v',roles('solicitante'),p('portal.consultar','portal.documentos'),async(r,res,next)=>{try{const file=await s.download(r.user.id,r.params.id,r.params.d,r.params.v);res.set('Cache-Control','private, no-store');res.attachment(file.name);res.type('application/octet-stream').send(file.buffer);}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
+router.get('/notificaciones',p('notificaciones.leer'),handle(r=>s.notifications(r.user)));
+router.patch('/notificaciones/:id/leer',p('notificaciones.leer'),handle(r=>s.readNotification(r.user,r.params.id)));
+router.get('/gestion',roles('administrador','funcionario'),p('expedientes.gestionar'),handle(r=>s.catalogs(r.query.q)));
+router.get('/gestion/:id',roles('administrador','funcionario'),p('expedientes.gestionar'),handle(r=>s.management(r.params.id)));
+router.put('/gestion/:id/accesos/:u',roles('administrador','funcionario'),p('expedientes.gestionar'),handle(r=>s.grant(r.params.id,r.params.u,r.body.activo,r.user.id)));
+router.patch('/gestion/:id/documentos/:d',roles('administrador','funcionario'),p('expedientes.gestionar','documentos.gestionar'),handle(r=>s.visibility(r.params.id,r.params.d,r.body.visible,r.user.id)));
+module.exports=router;

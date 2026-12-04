@@ -10,7 +10,9 @@
     "db:seed": "node scripts/seedUsers.js",
     "db:test": "node scripts/testDatabase.js",
     "db:seed:demo": "node scripts/seedDemo.js",
-    "test:integration": "jest --runInBand tests/integration.test.js"
+    "test:integration": "jest --runInBand tests/integration.test.js tests/portal.test.js",
+    "db:seed:portal": "node scripts/seedPortalDemo.js",
+    "test:portal": "jest --runInBand tests/portal.test.js"
   },
   "keywords": [],
   "author": "",
