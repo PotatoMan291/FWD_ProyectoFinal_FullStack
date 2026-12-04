@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 
 const express = require("express");
 const cors = require("cors");
@@ -92,6 +92,7 @@ app.use('/api/administrativo', require('./routes/administrative.routes'));
 app.use('/api/documentos', require('./routes/documents.routes'));
 
 app.use('/api/seguimiento', require('./routes/followup.routes'));
+app.use('/api/concesiones', require('./routes/concessions.routes'));
 
 // Manejo de errores
 app.use(notFound);

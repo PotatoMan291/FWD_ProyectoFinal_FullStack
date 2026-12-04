@@ -1,4 +1,5 @@
 import FollowupPage from '../pages/followup/FollowupPage';
+import ConcessionsPage from '../pages/concessions/ConcessionsPage';
 import AdministrativePage from '../pages/administrative/AdministrativePage';
 import ResourcePage from "../pages/territorial/ResourcePage";
 import ResourceForm from "../pages/territorial/ResourceForm";
@@ -47,6 +48,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute permission="seguimiento.leer" />}><Route path="/seguimiento/planificacion/:id" element={<FollowupPage key="planificacion-detail" resource="planificacion" mode="detail" />} /></Route>
           <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/planificacion/nuevo" element={<FollowupPage key="planificacion-new" resource="planificacion" mode="new" />} /></Route>
           <Route element={<ProtectedRoute permission="seguimiento.gestionar" />}><Route path="/seguimiento/planificacion/:id/editar" element={<FollowupPage key="planificacion-edit" resource="planificacion" mode="edit" />} /></Route>
+          <Route element={<ProtectedRoute permission="concesiones.leer" />}><Route path="/concesiones" element={<ConcessionsPage />} /></Route>
           <Route element={<ProtectedRoute permission="expedientes.leer" />}>
             <Route path="/expedientes" element={<AdministrativePage key="expedientes-list" resource="expedientes" />} />
             <Route path="/expedientes/:id" element={<AdministrativePage key="expedientes-detail" resource="expedientes" mode="detail" />} />
