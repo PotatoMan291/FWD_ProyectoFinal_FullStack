@@ -1,3 +1,4 @@
+import PortalPage from '../pages/portal/PortalPage';
 import FollowupPage from '../pages/followup/FollowupPage';
 import ConcessionsPage from '../pages/concessions/ConcessionsPage';
 import AdministrativePage from '../pages/administrative/AdministrativePage';
@@ -32,6 +33,13 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute roles={['solicitante']} permission="portal.consultar" />}>
+            <Route path="/portal/expedientes" element={<PortalPage key="exp" mode="expedientes" />} />
+            <Route path="/portal/expedientes/:id" element={<PortalPage key="detail" mode="detalle" />} />
+            <Route path="/portal/requisitos" element={<PortalPage key="req" mode="requisitos" />} />
+          </Route>
+          <Route element={<ProtectedRoute permission="notificaciones.leer" />}><Route path="/notificaciones" element={<PortalPage key="notif" mode="notificaciones" />} /></Route>
+          <Route element={<ProtectedRoute roles={['administrador','funcionario']} permission="expedientes.gestionar" />}><Route path="/portal/gestion" element={<PortalPage key="gestion" mode="gestion" />} /></Route>
           <Route element={<ProtectedRoute permission="censos.leer" />}><Route path="/censos" element={<FollowupPage key="censos-list" resource="censos" mode="list" />} /></Route>
           <Route element={<ProtectedRoute permission="censos.leer" />}><Route path="/censos/:id" element={<FollowupPage key="censos-detail" resource="censos" mode="detail" />} /></Route>
           <Route element={<ProtectedRoute permission="censos.gestionar" />}><Route path="/censos/nuevo" element={<FollowupPage key="censos-new" resource="censos" mode="new" />} /></Route>
