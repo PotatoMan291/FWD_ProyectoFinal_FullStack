@@ -1,0 +1,10 @@
+const router=require('express').Router();
+const {authenticate,authorizePermissions:p}=require('../middlewares/auth.middleware');
+const s=require('../services/concessions.service');
+const run=(fn,status=200)=>async(req,res)=>{try{res.status(status).json({success:true,data:await fn(req)})}catch(e){const code=e.status||({'23505':409,'23503':400,'23514':400}[e.parent?.code])||500;res.status(code).json({success:false,message:code===500?'Error interno del servidor':e.status?e.message:'Registro duplicado o datos inconsistentes'})}};
+router.use(authenticate);
+router.get('/catalogos',p('concesiones.leer'),run(()=>s.catalogs()));
+router.get('/:resource',p('concesiones.leer'),run(r=>s.list(r.params.resource,r.query)));
+router.post('/:resource',p('concesiones.gestionar'),run(r=>s.save(r.params.resource,null,r.body,r.user),201));
+router.put('/:resource/:id',p('concesiones.gestionar'),run(r=>s.save(r.params.resource,r.params.id,r.body,r.user)));
+module.exports=router;
