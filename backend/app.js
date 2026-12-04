@@ -91,6 +91,8 @@ app.use('/api/territorial', territorialRoutes);
 app.use('/api/administrativo', require('./routes/administrative.routes'));
 app.use('/api/documentos', require('./routes/documents.routes'));
 
+app.use('/api/seguimiento', require('./routes/followup.routes'));
+
 // Manejo de errores
 app.use(notFound);
 app.use(errorHandler);
