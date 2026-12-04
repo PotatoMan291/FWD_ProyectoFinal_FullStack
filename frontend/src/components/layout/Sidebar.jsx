@@ -41,9 +41,9 @@ const internalMenu = [
   },
   {
     label: "Censos",
-    path: "/censos",
     icon: ClipboardList,
     permission: "censos.leer",
+    path: "/censos",
   },
   {
     label: "Expedientes",
@@ -59,14 +59,15 @@ const internalMenu = [
   },
   {
     label: "Seguimiento institucional",
-    path: "/seguimiento/tecnica",
     icon: Building2,
     permission: "seguimiento.leer",
+    path: "/seguimiento/tecnica",
   },
   {
     label: "Concesiones",
     icon: ScrollText,
     permission: "concesiones.leer",
+    path: "/concesiones",
   },
   {
     label: "Mapas y planes reguladores",
