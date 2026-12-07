@@ -1,0 +1,84 @@
+{
+  "name": "WF-01 - Notificaciones de estado",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ec66977d-c7f4-4e17-bd02-ccf88c61e987",
+      "name": "Prueba manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/5 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1648b2b-f6a3-4523-859a-05c80118501d",
+      "name": "Programaci\u00f3n",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sig-zmt-backend.onrender.com/api/automatizaciones/WF-01",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "3f096bc4-d58c-4251-b92c-059d33ff4bf4",
+      "name": "Ejecutar proceso SIG-ZMT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Prueba manual": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programaci\u00f3n": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Costa_Rica",
+    "executionOrder": "v1"
+  },
+  "active": false
+}

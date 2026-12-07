@@ -1,0 +1,84 @@
+{
+  "name": "WF-03 - Reporte semanal",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8f488faf-0a70-432c-a147-7053d26470e5",
+      "name": "Prueba manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "d7da5fb8-f4da-4777-90eb-b358a31962ae",
+      "name": "Programaci\u00f3n",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sig-zmt-backend.onrender.com/api/automatizaciones/WF-03",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "c9b61839-932c-441d-9cc9-043ba64c00b7",
+      "name": "Ejecutar proceso SIG-ZMT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Prueba manual": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programaci\u00f3n": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Costa_Rica",
+    "executionOrder": "v1"
+  },
+  "active": false
+}

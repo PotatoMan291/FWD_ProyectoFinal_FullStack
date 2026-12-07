@@ -1,0 +1,84 @@
+{
+  "name": "WF-02 - Vencimientos",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "301c9736-8c94-4f84-8e1f-d2b0b92a7b28",
+      "name": "Prueba manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "49e1088a-24a0-4ac3-b49c-c1146f2d353c",
+      "name": "Programaci\u00f3n",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sig-zmt-backend.onrender.com/api/automatizaciones/WF-02",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "2a890380-e4b5-44a9-a341-e6b824885f17",
+      "name": "Ejecutar proceso SIG-ZMT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Prueba manual": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Programaci\u00f3n": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar proceso SIG-ZMT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Costa_Rica",
+    "executionOrder": "v1"
+  },
+  "active": false
+}
