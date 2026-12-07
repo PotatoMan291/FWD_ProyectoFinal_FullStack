@@ -15,14 +15,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const restoreSession = async () => {
-      const token = sessionStorage.getItem("sig-zmt-token");
+      sessionStorage.removeItem("sig-zmt-token");
 
       try {
-        if (token) {
-          const currentUser = await getCurrentUser();
-
-          setUser(currentUser);
-        }
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
       } catch {
         sessionStorage.removeItem("sig-zmt-token");
 
@@ -48,7 +45,7 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     const data = await loginRequest(credentials);
 
-    sessionStorage.setItem("sig-zmt-token", data.token);
+    
 
     setUser(data.usuario);
 
@@ -59,13 +56,11 @@ export function AuthProvider({ children }) {
     try {
       await logoutRequest();
 
-      return true;
-    } catch {
-      return false;
-    } finally {
-      sessionStorage.removeItem("sig-zmt-token");
-
       setUser(null);
+      return true;
+    } catch (error) {
+      if(error.response?.status===401){setUser(null);return true;}
+      return false;
     }
   };
 

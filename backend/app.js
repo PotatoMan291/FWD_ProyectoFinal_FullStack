@@ -26,6 +26,7 @@ const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .filter(Boolean);
 
 app.use(helmet());
+app.use("/api", (req,res,next)=>{res.set("Cache-Control","private, no-store");next();});
 
 app.use(
   cors({
@@ -37,7 +38,8 @@ app.use(
       return callback(null, false);
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    allowedHeaders: ["Content-Type", "X-SIG-CSRF", "X-Workflow-Key"],
   }),
 );
 
@@ -83,6 +85,9 @@ app.get("/api/ping", (req, res) => {
   });
 });
 
+app.use("/api/automatizaciones", require("./routes/workflows.routes"));
+app.use("/api", require("./utils/session").csrf);
+
 // Rutas
 app.use("/api/health", healthRoutes);
 
@@ -95,6 +100,8 @@ app.use('/api/seguimiento', require('./routes/followup.routes'));
 app.use('/api/concesiones', require('./routes/concessions.routes'));
 
 app.use('/api/portal', require('./routes/portal.routes'));
+
+app.use('/api/ia', require('./routes/ai.routes'));
 
 // Manejo de errores
 app.use(notFound);
