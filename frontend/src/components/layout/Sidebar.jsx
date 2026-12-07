@@ -150,7 +150,7 @@ export default function Sidebar({ onNavigate }) {
 
     if (!closed) {
       void notifyError(
-        "La sesión local se cerró, pero no fue posible invalidar el token en el servidor.",
+        "No fue posible cerrar la sesión en el servidor. Intentá nuevamente.",
       );
     }
   };

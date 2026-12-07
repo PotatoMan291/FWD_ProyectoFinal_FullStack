@@ -1,3 +1,4 @@
+const session = require("../utils/session");
 const { verifyToken } = require("../utils/jwt");
 
 const {
@@ -6,16 +7,15 @@ const {
 } = require("../services/auth.service");
 
 const authenticate = async (req, res, next) => {
-  const authorization = req.headers.authorization;
+  const token = session.read(req);
 
-  if (!authorization?.startsWith("Bearer ")) {
+  if (!token) {
     return res.status(401).json({
       success: false,
       message: "Autenticación requerida",
     });
   }
 
-  const token = authorization.slice(7);
 
   let payload;
 

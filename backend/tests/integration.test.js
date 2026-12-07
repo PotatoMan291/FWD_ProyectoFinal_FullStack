@@ -11,10 +11,10 @@ suite("SIG-ZMT integración (lectura y autorización)", () => {
   const login = async (email, pw) => {
     if (!pw) throw Error("Configure contraseñas TEST_* en .env");
     const r = await request(app)
-      .post("/api/auth/login")
+      .post("/api/auth/login").set("X-SIG-CSRF","1")
       .send({ correo: email, password: pw });
     expect(r.status).toBe(200);
-    return r.body.data.token;
+    return r.headers["set-cookie"][0].split(";")[0];
   };
   beforeAll(async () => {
     admin = await login(
@@ -33,7 +33,7 @@ suite("SIG-ZMT integración (lectura y autorización)", () => {
   const get = (url, token) =>
     request(app)
       .get("/api/" + url)
-      .set("Authorization", "Bearer " + token);
+      .set("Cookie", token);
   test("health", async () =>
     expect((await request(app).get("/api/health")).status).toBe(200));
   test.each([
@@ -70,7 +70,7 @@ suite("SIG-ZMT integración (lectura y autorización)", () => {
       (
         await request(app)
           .post("/api/concesiones/concesiones")
-          .set("Authorization", "Bearer " + chief)
+          .set("Cookie", chief).set("X-SIG-CSRF","1")
           .send({})
       ).status,
     ).toBe(403));
@@ -79,7 +79,7 @@ suite("SIG-ZMT integración (lectura y autorización)", () => {
       (
         await request(app)
           .post("/api/concesiones/concesiones")
-          .set("Authorization", "Bearer " + admin)
+          .set("Cookie", admin).set("X-SIG-CSRF","1")
           .send({})
       ).status,
     ).toBe(400));
