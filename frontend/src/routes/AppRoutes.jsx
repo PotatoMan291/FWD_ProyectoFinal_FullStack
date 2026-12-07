@@ -1,3 +1,4 @@
+import AiPage from "../pages/ai/AiPage";
 import PortalPage from '../pages/portal/PortalPage';
 import FollowupPage from '../pages/followup/FollowupPage';
 import ConcessionsPage from '../pages/concessions/ConcessionsPage';
@@ -33,6 +34,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="ia.rag" />}><Route path="/ia" element={<AiPage />} /></Route>
           <Route element={<ProtectedRoute roles={['solicitante']} permission="portal.consultar" />}>
             <Route path="/portal/expedientes" element={<PortalPage key="exp" mode="expedientes" />} />
             <Route path="/portal/expedientes/:id" element={<PortalPage key="detail" mode="detalle" />} />
