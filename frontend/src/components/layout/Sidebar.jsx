@@ -90,6 +90,7 @@ const internalMenu = [
     label: "Asistentes de IA",
     icon: Bot,
     permission: "ia.rag",
+    path: "/ia",
   },
   {
     label: "Administración",

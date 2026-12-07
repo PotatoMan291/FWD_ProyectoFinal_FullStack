@@ -96,6 +96,8 @@ app.use('/api/concesiones', require('./routes/concessions.routes'));
 
 app.use('/api/portal', require('./routes/portal.routes'));
 
+app.use('/api/ia', require('./routes/ai.routes'));
+
 // Manejo de errores
 app.use(notFound);
 app.use(errorHandler);
