@@ -75,6 +75,7 @@ const internalMenu = [
     label: "Mapas y planes reguladores",
     icon: Map,
     permission: "mapas.leer",
+    path: "/mapas",
   },
   {
     label: "Notificaciones",
@@ -86,6 +87,7 @@ const internalMenu = [
     label: "Reportes",
     icon: ChartNoAxesCombined,
     permission: "reportes.leer",
+    path: "/reportes",
   },
   {
     label: "Asistentes de IA",
