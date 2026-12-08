@@ -1,0 +1,15 @@
+const router=require('express').Router();
+const {authenticate,authorizeRoles:roles,authorizePermissions:p}=require('../middlewares/auth.middleware');
+const s=require('../services/insights.service');
+const handle=(fn,status=200)=>async(req,res,next)=>{try{res.status(status).json({success:true,data:await fn(req)});}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}};
+router.use(authenticate);
+router.get('/dashboard',handle(r=>s.dashboard(r.user)));
+router.use(roles('administrador','funcionario','jefatura'));
+router.get('/distritos',p('predios.leer'),handle(()=>s.districts()));
+router.get('/mapa',p('mapas.leer','predios.leer'),handle(()=>s.points()));
+router.get('/planes',p('planes.leer'),handle(()=>s.plans()));
+router.post('/planes',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createPlan(r.body,r.user.id),201));
+router.post('/planes/:id/versiones',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createVersion(r.params.id,r.body,r.user.id),201));
+router.get('/reportes',p('reportes.leer'),handle(r=>s.report(r.query)));
+router.get('/reportes/csv',p('reportes.leer','reportes.exportar'),async(r,res,next)=>{try{res.attachment('sig-zmt-reporte.csv').type('text/csv').send(s.csv(await s.report(r.query)));}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
+module.exports=router;

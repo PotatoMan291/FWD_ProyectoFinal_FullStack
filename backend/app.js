@@ -104,6 +104,7 @@ app.use('/api/portal', require('./routes/portal.routes'));
 app.use('/api/ia', require('./routes/ai.routes'));
 app.use("/api/gobernanza", require("./routes/governance.routes"));
 
+app.use("/api/indicadores", require("./routes/insights.routes"));
 // Manejo de errores
 app.use(notFound);
 app.use(errorHandler);

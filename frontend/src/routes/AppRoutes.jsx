@@ -1,3 +1,4 @@
+import InsightsPage from "../pages/insights/InsightsPage";
 import GovernancePage, {PublicPolicies} from "../pages/governance/GovernancePage";
 import AiPage from "../pages/ai/AiPage";
 import PortalPage from '../pages/portal/PortalPage';
@@ -36,6 +37,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="mapas.leer" />}><Route path="/mapas" element={<InsightsPage key="mapa" mode="mapa" />} /></Route>
+          <Route element={<ProtectedRoute permission="reportes.leer" />}><Route path="/reportes" element={<InsightsPage key="reportes" mode="reportes" />} /></Route>
           <Route element={<ProtectedRoute permission="perfil.gestionar" />}><Route path="/perfil" element={<GovernancePage key="perfil" />} /></Route>
           <Route element={<ProtectedRoute roles={["administrador"]} permission="gobernanza.gestionar" />}><Route path="/gobernanza" element={<GovernancePage key="gestion" admin />} /></Route>
           <Route element={<ProtectedRoute permission="ia.rag" />}><Route path="/ia" element={<AiPage />} /></Route>

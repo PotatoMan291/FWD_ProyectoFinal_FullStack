@@ -1,3 +1,6 @@
+import {useEffect,useState} from "react";
+import api from "../../services/api";
+import {Loading} from "../../components/ui/Feedback";
 import {
   Users,
   UserCheck,
@@ -35,7 +38,7 @@ const dashboardConfig = {
     cards: [
       ["Predios registrados", MapPin],
       ["Trámites activos", FileText],
-      ["Documentos pendientes", ClipboardList],
+      ["Requisitos pendientes", ClipboardList],
       ["Próximos a vencer", Clock],
     ],
   },
@@ -47,9 +50,9 @@ const dashboardConfig = {
 
     cards: [
       ["Trámites del periodo", FileText],
-      ["Tiempo promedio", Clock],
-      ["Expedientes pendientes", FolderOpen],
+      ["Expedientes activos", FolderOpen],
       ["Registros censales", ClipboardList],
+      ["Concesiones registradas", FileText],
     ],
   },
 
@@ -71,6 +74,9 @@ export default function DashboardPage() {
   const { user } = useAuth();
 
   const config = dashboardConfig[user.rol];
+  const keys={administrador:['usuarios','activos','expedientes','ia'],funcionario:['predios','tramites','requisitos','vencimientos'],jefatura:['tramites','expedientes','censos','concesiones'],solicitante:['expedientes','tramites','requisitos','notificaciones']}[user.rol];
+  const [data,setData]=useState(null),[error,setError]=useState('');
+  useEffect(()=>{let live=true;setData(null);setError('');api.get('/indicadores/dashboard').then(r=>{if(live)setData(r.data.data);}).catch(e=>{if(live)setError(e.response?.data?.message||'No fue posible consultar indicadores.');});return()=>{live=false};},[user.id,user.rol]);
 
   const firstName = user.nombre.split(" ")[0];
 
@@ -89,7 +95,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {config.cards.map(([title, Icon]) => (
+        {config.cards.map(([title, Icon],index) => (
           <article
             key={title}
             className="bg-white rounded-xl border border-borde p-5"
@@ -101,10 +107,10 @@ export default function DashboardPage() {
             </div>
 
             <p className="text-3xl font-heading font-bold text-petroleo mt-4">
-              —
+              {data?Number(data.metrics[keys[index]]).toLocaleString("es-CR"):"—"}
             </p>
 
-            <p className="text-xs text-muted mt-3">Pendiente de integración</p>
+            <p className="text-xs text-muted mt-3">{data?"Datos de PostgreSQL":error?"No disponible":"Cargando..."}</p>
           </article>
         ))}
       </div>
@@ -116,16 +122,7 @@ export default function DashboardPage() {
             : "Resumen administrativo"}
         </h2>
 
-        <div className="bg-fondo rounded-lg p-8 text-center mt-5">
-          <FolderOpen size={35} className="text-muted mx-auto mb-3" />
-
-          <p className="font-medium">Información pendiente de integración</p>
-
-          <p className="text-muted text-sm mt-2">
-            Los registros estarán disponibles cuando se incorporen los módulos
-            correspondientes.
-          </p>
-        </div>
+        {error?<p role="alert" className="text-error mt-4">{error}</p>:!data?<Loading/>:data.summary.length===0?<p className="text-muted mt-4">Sin movimientos disponibles.</p>:<div className="mt-4 space-y-2">{data.summary.map((r,i)=><div key={i} className="flex justify-between border-b border-borde p-2"><span>{r.codigo?`${r.codigo} · ${r.estado}`:r.estado}</span><span>{r.codigo?new Date(r.created_at).toLocaleDateString('es-CR'):r.total}</span></div>)}</div>}
       </section>
 
       <section className="bg-white border border-borde rounded-xl p-6 mt-6">
