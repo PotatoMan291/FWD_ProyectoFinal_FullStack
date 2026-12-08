@@ -2,337 +2,148 @@
 
 ![Logotipo SIG-ZMT](frontend/src/assets/images/logo_sig_zmt_fondo.png)
 
-### Sistema Integrado de Gestión de la Zona Marítimo Terrestre
+**Sistema Integrado de Gestión de la Zona Marítimo Terrestre**  
+*Gestión clara. Trámites organizados.*
 
-> Gestión clara. Trámites organizados.
+![React](https://img.shields.io/badge/React-Frontend-61DAFB) ![Node.js](https://img.shields.io/badge/Node.js-22-339933) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1) ![Estado](https://img.shields.io/badge/estado-prototipo_académico-187B89)
 
-![Version](https://img.shields.io/badge/version-0.2.0-187B89)
-![Status](https://img.shields.io/badge/status-en_desarrollo-D8B67A)
-![React](https://img.shields.io/badge/React-Frontend-61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-Backend-339933)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1)
+## Descripción
+SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la Oficina de Zona Marítimo Terrestre de la Municipalidad de Puntarenas, Costa Rica. Centraliza predios, personas, expedientes, trámites, documentos, seguimiento institucional y concesiones; incorpora asistentes de IA y automatizaciones. Desarrollado como proyecto final individual de FWD Costa Rica por Andrés Pérez Leiva, con el profesor Steven Salas Ledezma.
 
----
-
-## Descripción del proyecto
-
-SIG-ZMT es una plataforma web Full Stack diseñada para facilitar la gestión administrativa de predios, personas, censos, expedientes y trámites de la Oficina de Zona Marítimo Terrestre de la Municipalidad de Puntarenas, Costa Rica.
-
-La plataforma busca centralizar la información administrativa, mejorar la trazabilidad de los procedimientos y facilitar la consulta de información mediante herramientas digitales, agentes de inteligencia artificial y automatizaciones.
-
-El proyecto se desarrolla como parte del programa de Desarrollo Web Full Stack de FWD Costa Rica.
+**No es una plataforma oficial municipal.** No aprueba concesiones, emite actos jurídicos ni efectúa pagos. Usar exclusivamente datos ficticios o públicos y un correo propio autorizado para pruebas de notificación.
 
 ## Despliegue
-
 | Servicio | Enlace |
 |---|---|
-| Frontend | [SIG-ZMT — Vercel](https://sig-zmt-psi.vercel.app/) |
-| Backend | [API REST — Render](https://sig-zmt-backend.onrender.com/) |
-| Estado de la API | [Health Check](https://sig-zmt-backend.onrender.com/api/health) |
-| Estado del sistema | [Infraestructura](https://sig-zmt-psi.vercel.app/estado) |
-| Base de datos | PostgreSQL — Supabase |
-
-**Nota:** el sistema se encuentra en desarrollo y constituye un entorno de demostración académica.
-
-## Objetivo general
-
-Desarrollar una plataforma web Full Stack para la gestión administrativa de predios, expedientes y trámites de la Oficina de Zona Marítimo Terrestre de la Municipalidad de Puntarenas, mediante la centralización de información, integración de agentes de inteligencia artificial y automatización de procesos.
+| Frontend — Vercel | https://sig-zmt-psi.vercel.app/ |
+| Backend — Render | https://sig-zmt-backend.onrender.com/ |
+| Health check | https://sig-zmt-backend.onrender.com/api/health |
+| Estado del sistema | https://sig-zmt-psi.vercel.app/estado |
+| PostgreSQL y Storage | Supabase (acceso privado) |
 
 ## Funcionalidades
+### Implementadas y validadas por el desarrollador hasta v0.9.0
+- Autenticación JWT en cookies HttpOnly, Secure en producción, SameSite Strict, CSRF, bcrypt, autorización por rol y permisos.
+- Registro público configurable, aceptación explícita de políticas y consentimientos persistentes.
+- Predios, personas, vínculos, clasificaciones jurídicas registradas, censos.
+- Expedientes, trámites, requisitos, estados e historial; documentos privados, versiones y descargas autorizadas.
+- Revisiones técnicas, Concejo Municipal, Planificación Urbana; concesiones, avalúos, contratos, cánones, comprobantes y servicios públicos.
+- Portal de solicitantes con autorización explícita por expediente, requisitos, documentos visibles y notificaciones.
+- Cuatro agentes Groq con registro de ejecuciones; RAG léxico de fuentes académicas en PostgreSQL; API de Hacienda y conversor informativo.
+- Tres workflows n8n para cambios de estado, vencimientos y reportes semanales; JSON y documentación en el repositorio.
+- Interfaz responsiva, SweetAlert2, animaciones de carga y preferencias de accesibilidad.
+- Seeders y 28 pruebas de integración iniciales.
 
-### Implementadas
+### Incremento v0.10.0 — incluido, requiere migración y validación
+- Políticas públicas versionadas, perfil propio, aceptación de nuevas versiones, solicitud de baja reautenticada, revisión administrativa y pseudonimización controlada de cuenta de prueba; correo de resolución vía Gmail y cola cifrada con reintentos.
+- Ocho pruebas no destructivas adicionales (36 previstas en conjunto); configuración Gmail y ejecución real pendientes de validación.
 
-- [x] Infraestructura cliente-servidor.
-- [x] Despliegue en Vercel, Render y Supabase.
-- [x] Base de datos relacional con 51 tablas.
-- [x] Migraciones SQL y seeders.
-- [x] Autenticación mediante JWT y bcrypt.
-- [x] Inicio y cierre de sesión.
-- [x] Roles y permisos.
-- [x] Registro de solicitantes en entorno de desarrollo.
-- [x] Consentimiento de políticas de demostración durante el registro.
-- [x] Rutas protegidas.
-- [x] Dashboards iniciales diferenciados por rol.
-- [x] Identidad visual y diseño responsivo.
+### Pendientes
+- Mapas, planes reguladores, dashboards dinámicos, reportes/exportaciones; sincronización de Drive para RAG, recuperación de contraseña, administración general de usuarios y catálogos, auditoría final, Swagger y documentación de entrega. Evaluación integral de seguridad, accesibilidad y retención jurídica. No se afirma cumplimiento legal certificado.
 
-### En desarrollo
+## Arquitectura
+```mermaid
+flowchart LR
+  U[React / Vite] -->|Cookie HttpOnly y CSRF| P[Vite o Vercel proxy /api]
+  P --> E[Express / Node.js]
+  E --> D[(Supabase PostgreSQL)]
+  E --> S[Supabase Storage privado]
+  E --> G[Groq]
+  E --> H[Hacienda]
+  N[n8n] -->|Header Auth| E
+  E --> M[Gmail API - sprint 10]
+```
 
-- [ ] Gestión de predios.
-- [ ] Gestión de personas.
-- [ ] Clasificación jurídica registrada.
-- [ ] Registros censales.
-- [ ] Expedientes digitales.
-- [ ] Gestión documental.
-- [ ] Trámites y requisitos.
-- [ ] Seguimiento institucional.
-- [ ] Concesiones, avalúos, contratos y cánones.
-- [ ] Mapas y planes reguladores.
-- [ ] Portal de solicitantes.
-- [ ] Notificaciones y reportes.
-- [ ] Cuatro agentes de inteligencia artificial.
-- [ ] Tres workflows de n8n.
-- [ ] Recuperación de contraseña.
-- [ ] Gobernanza de datos y auditoría.
-- [ ] Documentación Swagger.
-- [ ] Pruebas automatizadas.
+## Tecnologías
+React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts disponibles para módulos posteriores.
 
-## Roles de usuario
-
+## Roles
 | Rol | Responsabilidad |
 |---|---|
-| Administrador | Gestión de usuarios, roles, permisos y configuración general. |
-| Funcionario ZMT | Gestión administrativa de predios, personas, censos, expedientes y trámites. |
-| Jefatura | Supervisión, consulta de indicadores y reportes administrativos. |
-| Solicitante | Consulta de expedientes propios o expresamente autorizados. |
+| Administrador | Gestión interna, accesos, agentes, gobernanza |
+| Funcionario | Gestión administrativa, documentos y agentes autorizados |
+| Jefatura | Consulta, seguimiento, reportes y agentes autorizados |
+| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones y perfil |
 
-## Tecnologías utilizadas
+## Agentes IA
+| Código | Agente | Entrada y salida |
+|---|---|---|
+| IA-01 | Consulta normativa RAG | Pregunta → respuesta con evidencia recuperada |
+| IA-02 | Revisor documental | Expediente ficticio y texto → observaciones del checklist |
+| IA-03 | Redacción | Instrucción → borrador no oficial |
+| IA-04 | Analista administrativo | Pregunta e indicadores agregados → análisis |
 
-| Área | Tecnología |
-|---|---|
-| Frontend | React, Vite, HTML5, CSS3 y JavaScript |
-| Estilos | Tailwind CSS |
-| Navegación | React Router |
-| Iconografía | Lucide React |
-| Backend | Node.js y Express |
-| Base de datos | PostgreSQL |
-| ORM | Sequelize |
-| Autenticación | JWT y bcrypt |
-| Validaciones | Express Validator |
-| Seguridad | Helmet, CORS y Express Rate Limit |
-| Diseño | Figma |
-| Control de versiones | Git y GitHub |
-| Pruebas manuales | Postman |
-| Despliegue | Vercel, Render y Supabase |
+Proveedor Groq; modelo configurable `GROQ_MODEL` (por defecto `openai/gpt-oss-20b`). Cada agente reside en `backend/services/agents/` y registra usuario, agente, proveedor, modelo, estado, duración y tokens en `ejecuciones_ia`; no se guardan prompts completos. Las respuestas requieren supervisión humana. Documentación: [Agentes de IA](docs/ia/README.md).
 
-### Integraciones previstas
+## APIs y automatizaciones
+- Hacienda: `https://api.hacienda.go.cr/indicadores/tc/dolar`, consulta del tipo de cambio de referencia; no modifica avalúos.
+- Groq: generación REST desde backend, límites y timeout.
+- Gmail: envío de resolución de baja, pendiente de configuración y prueba del incremento.
 
-Google Gemini API, Google Drive, Gmail API, pgvector, Supabase Storage, Leaflet, OpenStreetMap, Recharts, n8n, Swagger, Jest y Supertest.
+| Workflow | Disparador | Función |
+|---|---|---|
+| WF-01 | Cada 5 minutos | Avisos por cambios de estado sin duplicados |
+| WF-02 | Diario 08:00 | Alertas por vencimientos próximos; purga de cola vencida en v0.10 |
+| WF-03 | Lunes 08:00 | Resumen administrativo para jefatura |
 
-## Arquitectura del sistema
+Zona horaria America/Costa_Rica; también admiten disparador manual. La lógica de negocio se ejecuta en Express; n8n consume endpoints con `X-Workflow-Key`. [JSON exportados](workflows/) · [Documentación](docs/automatizaciones/README.md).
 
-El proyecto utiliza una arquitectura cliente-servidor organizada como monorepositorio.
-
-- React proporciona la interfaz de usuario.
-- Express administra los endpoints de la API REST y la lógica de negocio.
-- Sequelize proporciona la comunicación con PostgreSQL.
-- PostgreSQL almacena la información estructurada.
-- Supabase Storage se utilizará para el almacenamiento privado de documentos.
-
-## Estructura del repositorio
-
-    FWD_ProyectoFinal_SIG-ZMT/
-    ├── frontend/
-    │   ├── public/
-    │   ├── src/
-    │   │   ├── assets/
-    │   │   ├── components/
-    │   │   ├── context/
-    │   │   ├── hooks/
-    │   │   ├── pages/
-    │   │   ├── routes/
-    │   │   ├── services/
-    │   │   ├── App.jsx
-    │   │   └── main.jsx
-    │   └── package.json
-    ├── backend/
-    │   ├── certs/
-    │   ├── config/
-    │   ├── controllers/
-    │   ├── middlewares/
-    │   ├── models/
-    │   ├── routes/
-    │   ├── scripts/
-    │   ├── services/
-    │   ├── utils/
-    │   ├── app.js
-    │   └── server.js
-    ├── database/
-    │   ├── diagrams/
-    │   ├── dictionary/
-    │   ├── migrations/
-    │   └── seeders/
-    ├── docs/
-    ├── workflows/
-    └── README.md
-
-## Base de datos
-
-La estructura relacional está organizada en ocho grupos funcionales:
-
-1. Seguridad y autenticación.
-2. Registro territorial.
-3. Expedientes y documentos.
-4. Tramitología administrativa.
-5. Concesiones.
-6. Servicios complementarios.
-7. Inteligencia artificial y automatización.
-8. Gobernanza de datos.
-
-El diagrama entidad-relación, las migraciones SQL y el diccionario de datos se encuentran en el directorio `database/`.
+## Estructura
+```text
+backend/
+  config/ controllers/ middlewares/ models/ routes/
+  services/agents/ scripts/ tests/ utils/
+  app.js server.js
+frontend/
+  src/components/ src/pages/ src/routes/ src/context/ src/services/
+database/
+  migrations/ seeders/ diagrams/
+docs/
+  ia/ automatizaciones/ seguridad/ gobernanza/
+workflows/
+  WF-01.json WF-02.json WF-03.json
+```
 
 ## Instalación local
+Requisitos: Node.js 22, npm, Git y proyecto Supabase. Crear base académica independiente para pruebas cuando sea posible. Para una instalación nueva aplicar migraciones `001`–`004`, seeders SQL ordenados, luego `005_governance.sql` para v0.10; en una base existente no repetir migraciones iniciales. Bucket privado `sig-zmt-documentos`, PDF/PNG/JPEG, límite 6 MB. Ver documentación específica.
 
-### Requisitos
+```bash
+cd backend
+npm ci
+# Crear .env a partir de .env.example y completar valores privados
+npm run db:test
+npm run dev
+```
+En otra terminal:
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+Frontend local: http://localhost:5173. Vite usa proxy `/api` al backend local (puerto 3000); Vercel usa rewrites a Render. No colocar claves en frontend ni en variables VITE_.
 
-- Node.js 22.
-- npm.
-- Git.
-- PostgreSQL o acceso autorizado a un proyecto Supabase.
+### Variables de entorno
+Usar `backend/.env.example` como referencia. Principales: `DATABASE_URL`, `DB_SSL`, `CLIENT_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `ENABLE_PUBLIC_REGISTRATION`, `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, `ENABLE_DEMO_AI`, `N8N_WORKFLOW_KEY`. Para v0.10: `GOV_DEMO_EMAIL`, `GOV_OUTBOX_KEY`, `GMAIL_SENDER`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Nunca publicar `.env` ni credenciales. En Render configurar valores privados equivalentes; conservar los orígenes autorizados y HTTPS.
 
-### Clonar el repositorio
+## Datos de demostración y pruebas
+Con `NODE_ENV=development`, `ALLOW_DEMO_SEED=true` y credenciales de prueba configuradas localmente:
+```powershell
+cd backend
+npm run db:seed
+npm run db:seed:demo
+npm run db:seed:portal
+npm run db:seed:ia
+node scripts/checkGroq.js
+$env:NODE_ENV = "development"
+npm run test:integration
+```
+Habilitar `RUN_DEMO_INTEGRATION=true` y las tres contraseñas `TEST_*_PASSWORD` en `.env`. Los seeders no deben ejecutarse contra bases reales. La base Supabase compartida con Render refleja los datos de demostración. Las pruebas son principalmente de lectura y autorización, no certifican seguridad integral. Para comprobar frontend ejecutar `npm run build` desde `frontend`.
 
-    git clone URL_DEL_REPOSITORIO
-    cd FWD_ProyectoFinal_SIG-ZMT
+## Seguridad y privacidad
+Cookies HttpOnly, SameSite Strict, HTTPS y Secure en producción; protección CSRF, control por permisos, RLS y bucket privado; uso de consultas parametrizadas, rate limits, auditoría y separación de secretos. Ver [Cookies](docs/seguridad/cookies.md) y [Gobernanza](docs/gobernanza/README.md). La aceptación de políticas se registra por versión. La baja conserva registros administrativos justificados y pseudonimiza la cuenta; no equivale a anonimización total ni sustituye revisión jurídica bajo Ley 8968.
 
-### Backend
-
-    cd backend
-    npm ci
-
-Crear un archivo `.env` utilizando `.env.example` como referencia y configurar las credenciales correspondientes.
-
-    npm run dev
-
-Servidor local: http://localhost:3000
-
-### Frontend
-
-Desde la raíz del repositorio:
-
-    cd frontend
-    npm ci
-
-Crear un archivo `.env` con la siguiente variable:
-
-    VITE_API_URL=http://localhost:3000/api
-
-Ejecutar:
-
-    npm run dev
-
-Aplicación local: http://localhost:5173
-
-### Base de datos
-
-Ejecutar las migraciones SQL de `database/migrations/` en orden ascendente sobre una base de datos de desarrollo vacía y posteriormente ejecutar los seeders de catálogos correspondientes.
-
-Para crear las cuentas ficticias de demostración, configurar las variables de entorno requeridas y ejecutar desde el backend:
-
-    npm run db:seed
-
-Para comprobar los modelos y asociaciones:
-
-    npm run db:test
-
-No ejecutar seeders sobre una base de datos institucional real.
-
-## Variables de entorno
-
-### Backend
-
-| Variable | Descripción |
-|---|---|
-| PORT | Puerto del servidor local. |
-| NODE_ENV | Entorno de ejecución. |
-| DATABASE_URL | Cadena de conexión PostgreSQL. |
-| DB_SSL | Configuración de conexión SSL. |
-| CLIENT_URL | Orígenes autorizados mediante CORS. |
-| JWT_SECRET | Secreto privado para la firma de tokens. |
-| JWT_EXPIRES_IN | Tiempo de expiración de los tokens. |
-| ENABLE_PUBLIC_REGISTRATION | Habilitación del registro público. |
-| SEED_DEMO_PASSWORD | Contraseña temporal para el seeder de demostración. |
-
-### Frontend
-
-| Variable | Descripción |
-|---|---|
-| VITE_API_URL | Dirección de la API REST. |
-
-Las credenciales privadas no deben incorporarse al repositorio.
-
-## Endpoints disponibles
-
-| Método | Endpoint | Autenticación |
-|---|---|---|
-| GET | / | No |
-| GET | /api/ping | No |
-| GET | /api/health | No |
-| POST | /api/auth/login | No |
-| GET | /api/auth/me | Sí |
-| POST | /api/auth/logout | Sí |
-| GET | /api/auth/policies | No |
-| POST | /api/auth/register | Registro habilitado |
-
-## Agentes de inteligencia artificial previstos
-
-| Código | Agente |
-|---|---|
-| IA-01 | Asistente de consulta normativa mediante RAG. |
-| IA-02 | Asistente de revisión documental. |
-| IA-03 | Asistente de redacción administrativa. |
-| IA-04 | Analista de expedientes e indicadores. |
-
-Los resultados de inteligencia artificial tendrán un carácter informativo y estarán sujetos a revisión humana.
-
-## Automatizaciones previstas
-
-| Código | Workflow |
-|---|---|
-| WF-01 | Notificaciones por cambios de estado. |
-| WF-02 | Alertas de vencimientos administrativos. |
-| WF-03 | Generación periódica de reportes. |
-
-## Identidad visual
-
-La identidad de SIG-ZMT combina elementos administrativos y costeros con un diseño moderno, institucional y accesible.
-
-| Color | HEX |
-|---|---|
-| Azul petróleo | #103B49 |
-| Turquesa | #187B89 |
-| Verde costero | #16816B |
-| Arena | #D8B67A |
-| Fondo | #F4F7F8 |
-| Blanco | #FFFFFF |
-
-Tipografías: Montserrat e Inter.
-
-El diseño se desarrolla siguiendo los mockups de Figma y el libro de marca del proyecto.
-
-## Metodología y control de versiones
-
-Se utiliza una metodología ágil basada en Scrum, adaptada a la modalidad individual del proyecto.
-
-- `main`: versión estable desplegada.
-- `develop`: integración de funcionalidades.
-- `feature/*`: desarrollo de funcionalidades.
-- `fix/*`: corrección de errores.
-
-Los cambios se integran mediante pull requests. Vercel y Render realizan despliegues automáticos desde la rama principal según su configuración.
-
-## Seguridad y limitaciones
-
-SIG-ZMT es un proyecto académico de apoyo a la tramitología administrativa.
-
-- No constituye una plataforma oficial de la Municipalidad de Puntarenas.
-- No sustituye decisiones jurídicas ni administrativas oficiales.
-- No realiza aprobaciones automáticas de concesiones.
-- No procesa pagos reales.
-- No contempla procesos de desafectación, gestiones ante MINAE ni bonos de vivienda RAMT.
-- Utiliza exclusivamente datos ficticios durante la demostración pública.
-
-El registro público se mantiene deshabilitado en producción durante la etapa inicial de desarrollo.
+## Flujo de trabajo Git
+`main` para despliegue, `develop` para integración, `feature/*` para cambios. Revisar pruebas, compilación y ausencia de secretos antes de abrir PR.
 
 ## Autor
-
-**Andrés Pérez Leiva**
-
-Programa de Desarrollo Web Full Stack  
-FWD Costa Rica  
-Profesor: Steven Salas Ledezma
-
-Puntarenas, Costa Rica — 2026.
-
----
-
-**SIG-ZMT — Gestión clara. Trámites organizados.**
+Andrés Pérez Leiva — FWD Costa Rica, proyecto final Full Stack. 2026.
