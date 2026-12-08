@@ -10,7 +10,8 @@
 ## Descripción
 SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la Oficina de Zona Marítimo Terrestre de la Municipalidad de Puntarenas, Costa Rica. Centraliza predios, personas, expedientes, trámites, documentos, seguimiento institucional y concesiones; incorpora asistentes de IA y automatizaciones. Desarrollado como proyecto final individual de FWD Costa Rica por Andrés Pérez Leiva, con el profesor Steven Salas Ledezma.
 
-**No es una plataforma oficial municipal.** No aprueba concesiones, emite actos jurídicos ni efectúa pagos. Usar exclusivamente datos ficticios o públicos y un correo propio autorizado para pruebas de notificación.
+> [!IMPORTANT]
+> Este proyecto no es una plataforma oficial municipal. No aprueba concesiones, emite actos jurídicos ni efectúa pagos. Usar exclusivamente datos ficticios o públicos y un correo propio autorizado para pruebas de notificación.
 
 ## Despliegue
 | Servicio | Enlace |

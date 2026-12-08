@@ -125,3 +125,10 @@ html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-auth-logo {fil
 html[data-sig-theme="contrast"] .bg-petroleo {background:#000;border-color:#fff;}
 html[data-sig-theme="contrast"] .bg-turquesa {background:#ffff00;color:#000;}
 html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-alert :is(.swal2-title,.swal2-html-container) {color:var(--color-text);}
+
+@media print {
+  body:has(.sig-print-report) * {visibility:hidden!important;}
+  body:has(.sig-print-report) .sig-print-report, body:has(.sig-print-report) .sig-print-report * {visibility:visible!important;color:#000!important;background:#fff!important;}
+  body:has(.sig-print-report) .sig-print-report {position:absolute;left:0;top:0;width:100%;margin:0;border:0;}
+  body:has(.sig-print-report) .sig-no-print {display:none!important;}
+}

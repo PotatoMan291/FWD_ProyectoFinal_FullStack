@@ -1,0 +1,12 @@
+require('dotenv').config({quiet:true});
+const request=require('supertest'),app=require('../app'),db=require('../config/database');
+const enabled=process.env.RUN_DEMO_INTEGRATION==='true'&&process.env.NODE_ENV==='development';
+(enabled?describe:describe.skip)('Indicadores y reportes — no destructivo',()=>{let admin,applicant,chief;async function login(correo,password){const r=await request(app).post('/api/auth/login').set('X-SIG-CSRF','1').send({correo,password});if(r.status!==200)throw Error(`Login ${correo}: HTTP ${r.status}`);return r.headers['set-cookie'][0].split(';')[0];}beforeAll(async()=>{admin=await login('admin@sig-zmt.example',process.env.TEST_ADMIN_PASSWORD);applicant=await login('solicitante@sig-zmt.example',process.env.TEST_SOLICITANTE_PASSWORD);chief=await login('jefatura@sig-zmt.example',process.env.TEST_JEFATURA_PASSWORD);},60000);const get=(path,cookie)=>request(app).get('/api/indicadores/'+path).set('Cookie',cookie);
+ test('dashboard interno',async()=>{const r=await get('dashboard',admin);expect(r.status).toBe(200);expect(r.body.data.metrics.usuarios).toBeDefined();});
+ test('dashboard solicitante restringido a expedientes autorizados',async()=>{const r=await get('dashboard',applicant);expect(r.status).toBe(200);expect(Object.keys(r.body.data.metrics).sort()).toEqual(['expedientes','notificaciones','requisitos','tramites']);const [expected]=await db.query("SELECT count(*)::int AS n FROM expediente_accesos a JOIN usuarios u ON u.id=a.usuario_id WHERE u.correo='solicitante@sig-zmt.example' AND a.activo IS TRUE",{type:require('sequelize').QueryTypes.SELECT});expect(Number(r.body.data.metrics.expedientes)).toBe(expected.n);});
+ test.each(['mapa','planes','reportes','reportes/csv'])('solicitante no consulta %s',async path=>expect((await get(path,applicant)).status).toBe(403));
+ test('mapa y planes internos',async()=>{expect((await get('mapa',chief)).status).toBe(200);expect((await get('planes',chief)).status).toBe(200);});
+ test('CSV autorizado',async()=>{const r=await get('reportes/csv',chief);expect(r.status).toBe(200);expect(r.headers['content-type']).toMatch(/text\/csv/);});
+ test('rango de fechas inválido',async()=>expect((await get('reportes?desde=2027-01-01&hasta=2026-01-01',admin)).status).toBe(400));
+ test('jefatura no registra planes',async()=>expect((await request(app).post('/api/indicadores/planes').set('Cookie',chief).set('X-SIG-CSRF','1').send({})).status).toBe(403));
+});afterAll(async()=>db.close());
