@@ -211,7 +211,7 @@ export default function RegisterPage() {
                   {policy.titulo}
                 </summary>
 
-                <p className="text-muted text-xs mt-3 leading-relaxed">
+                <p className="text-muted text-xs mt-3 leading-relaxed whitespace-pre-wrap">
                   {policy.contenido}
                 </p>
               </details>
@@ -247,6 +247,7 @@ export default function RegisterPage() {
       <Link to="/login" className="block text-center mt-6 text-turquesa">
         Volver al inicio de sesión
       </Link>
+    <Link to="/politicas" className="block text-center mt-4 text-turquesa underline text-sm">Política de privacidad y términos de uso</Link>
     </AuthLayout>
   );
 }
