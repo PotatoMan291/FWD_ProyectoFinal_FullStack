@@ -1,6 +1,6 @@
 # SIG-ZMT
 
-![Logotipo SIG-ZMT](frontend/src/assets/images/logo_sig_zmt.png)
+![Logotipo SIG-ZMT](frontend/src/assets/images/logo_sig_zmt_fondo.png)
 
 **Sistema Integrado de Gestión de la Zona Marítimo Terrestre**  
 *Gestión clara. Trámites organizados.*
