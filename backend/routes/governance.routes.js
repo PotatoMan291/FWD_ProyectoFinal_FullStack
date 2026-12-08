@@ -1,0 +1,13 @@
+const router=require('express').Router();
+const rateLimit=require('express-rate-limit');
+const {authenticate,authorizePermissions:p,authorizeRoles:roles}=require('../middlewares/auth.middleware');
+const s=require('../services/governance.service');
+const handle=fn=>async(req,res,next)=>{try{res.json({success:true,data:await fn(req)});}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}};
+router.use(authenticate);
+router.get('/perfil',p('perfil.gestionar'),handle(r=>s.profile(r.user.id)));
+router.post('/consentimientos',p('perfil.gestionar'),handle(r=>s.accept(r.user.id,r.body.ids)));
+router.post('/bajas',p('perfil.gestionar'),rateLimit({windowMs:15*60*1000,limit:5,standardHeaders:true,legacyHeaders:false}),handle(r=>s.requestDeletion(r.user.id,r.body)));
+router.get('/gestion',roles('administrador'),p('gobernanza.gestionar'),handle(()=>s.list()));
+router.post('/gestion/:id/resolver',roles('administrador'),p('gobernanza.gestionar'),handle(r=>s.resolve(r.user.id,r.params.id,r.body)));
+router.post('/gestion/:id/notificar',roles('administrador'),p('gobernanza.gestionar'),handle(r=>s.deliver(r.params.id)));
+module.exports=router;

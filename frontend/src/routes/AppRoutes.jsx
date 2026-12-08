@@ -1,3 +1,4 @@
+import GovernancePage, {PublicPolicies} from "../pages/governance/GovernancePage";
 import AiPage from "../pages/ai/AiPage";
 import PortalPage from '../pages/portal/PortalPage';
 import FollowupPage from '../pages/followup/FollowupPage';
@@ -29,11 +30,14 @@ export default function AppRoutes() {
 
       <Route path="/register" element={<RegisterPage />} />
 
+      <Route path="/politicas" element={<PublicPolicies />} />
       <Route path="/estado" element={<SystemStatusPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute permission="perfil.gestionar" />}><Route path="/perfil" element={<GovernancePage key="perfil" />} /></Route>
+          <Route element={<ProtectedRoute roles={["administrador"]} permission="gobernanza.gestionar" />}><Route path="/gobernanza" element={<GovernancePage key="gestion" admin />} /></Route>
           <Route element={<ProtectedRoute permission="ia.rag" />}><Route path="/ia" element={<AiPage />} /></Route>
           <Route element={<ProtectedRoute roles={['solicitante']} permission="portal.consultar" />}>
             <Route path="/portal/expedientes" element={<PortalPage key="exp" mode="expedientes" />} />

@@ -1,2 +1,149 @@
-# FWD_ProyectoFinal_FullStack
-Plataforma web para la gestión administrativa de predios, expedientes y trámites de la Zona Marítimo Terrestre. Proyecto Final de Full-Stack
+# SIG-ZMT
+
+![Logotipo SIG-ZMT](frontend/src/assets/images/logo_sig_zmt.png)
+
+**Sistema Integrado de Gestión de la Zona Marítimo Terrestre**  
+*Gestión clara. Trámites organizados.*
+
+![React](https://img.shields.io/badge/React-Frontend-61DAFB) ![Node.js](https://img.shields.io/badge/Node.js-22-339933) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1) ![Estado](https://img.shields.io/badge/estado-prototipo_académico-187B89)
+
+## Descripción
+SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la Oficina de Zona Marítimo Terrestre de la Municipalidad de Puntarenas, Costa Rica. Centraliza predios, personas, expedientes, trámites, documentos, seguimiento institucional y concesiones; incorpora asistentes de IA y automatizaciones. Desarrollado como proyecto final individual de FWD Costa Rica por Andrés Pérez Leiva, con el profesor Steven Salas Ledezma.
+
+**No es una plataforma oficial municipal.** No aprueba concesiones, emite actos jurídicos ni efectúa pagos. Usar exclusivamente datos ficticios o públicos y un correo propio autorizado para pruebas de notificación.
+
+## Despliegue
+| Servicio | Enlace |
+|---|---|
+| Frontend — Vercel | https://sig-zmt-psi.vercel.app/ |
+| Backend — Render | https://sig-zmt-backend.onrender.com/ |
+| Health check | https://sig-zmt-backend.onrender.com/api/health |
+| Estado del sistema | https://sig-zmt-psi.vercel.app/estado |
+| PostgreSQL y Storage | Supabase (acceso privado) |
+
+## Funcionalidades
+### Implementadas y validadas por el desarrollador hasta v0.9.0
+- Autenticación JWT en cookies HttpOnly, Secure en producción, SameSite Strict, CSRF, bcrypt, autorización por rol y permisos.
+- Registro público configurable, aceptación explícita de políticas y consentimientos persistentes.
+- Predios, personas, vínculos, clasificaciones jurídicas registradas, censos.
+- Expedientes, trámites, requisitos, estados e historial; documentos privados, versiones y descargas autorizadas.
+- Revisiones técnicas, Concejo Municipal, Planificación Urbana; concesiones, avalúos, contratos, cánones, comprobantes y servicios públicos.
+- Portal de solicitantes con autorización explícita por expediente, requisitos, documentos visibles y notificaciones.
+- Cuatro agentes Groq con registro de ejecuciones; RAG léxico de fuentes académicas en PostgreSQL; API de Hacienda y conversor informativo.
+- Tres workflows n8n para cambios de estado, vencimientos y reportes semanales; JSON y documentación en el repositorio.
+- Interfaz responsiva, SweetAlert2, animaciones de carga y preferencias de accesibilidad.
+- Seeders y 28 pruebas de integración iniciales.
+
+### Incremento v0.10.0 — incluido, requiere migración y validación
+- Políticas públicas versionadas, perfil propio, aceptación de nuevas versiones, solicitud de baja reautenticada, revisión administrativa y pseudonimización controlada de cuenta de prueba; correo de resolución vía Gmail y cola cifrada con reintentos.
+- Ocho pruebas no destructivas adicionales (36 previstas en conjunto); configuración Gmail y ejecución real pendientes de validación.
+
+### Pendientes
+- Mapas, planes reguladores, dashboards dinámicos, reportes/exportaciones; sincronización de Drive para RAG, recuperación de contraseña, administración general de usuarios y catálogos, auditoría final, Swagger y documentación de entrega. Evaluación integral de seguridad, accesibilidad y retención jurídica. No se afirma cumplimiento legal certificado.
+
+## Arquitectura
+```mermaid
+flowchart LR
+  U[React / Vite] -->|Cookie HttpOnly y CSRF| P[Vite o Vercel proxy /api]
+  P --> E[Express / Node.js]
+  E --> D[(Supabase PostgreSQL)]
+  E --> S[Supabase Storage privado]
+  E --> G[Groq]
+  E --> H[Hacienda]
+  N[n8n] -->|Header Auth| E
+  E --> M[Gmail API - sprint 10]
+```
+
+## Tecnologías
+React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts disponibles para módulos posteriores.
+
+## Roles
+| Rol | Responsabilidad |
+|---|---|
+| Administrador | Gestión interna, accesos, agentes, gobernanza |
+| Funcionario | Gestión administrativa, documentos y agentes autorizados |
+| Jefatura | Consulta, seguimiento, reportes y agentes autorizados |
+| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones y perfil |
+
+## Agentes IA
+| Código | Agente | Entrada y salida |
+|---|---|---|
+| IA-01 | Consulta normativa RAG | Pregunta → respuesta con evidencia recuperada |
+| IA-02 | Revisor documental | Expediente ficticio y texto → observaciones del checklist |
+| IA-03 | Redacción | Instrucción → borrador no oficial |
+| IA-04 | Analista administrativo | Pregunta e indicadores agregados → análisis |
+
+Proveedor Groq; modelo configurable `GROQ_MODEL` (por defecto `openai/gpt-oss-20b`). Cada agente reside en `backend/services/agents/` y registra usuario, agente, proveedor, modelo, estado, duración y tokens en `ejecuciones_ia`; no se guardan prompts completos. Las respuestas requieren supervisión humana. Documentación: [Agentes de IA](docs/ia/README.md).
+
+## APIs y automatizaciones
+- Hacienda: `https://api.hacienda.go.cr/indicadores/tc/dolar`, consulta del tipo de cambio de referencia; no modifica avalúos.
+- Groq: generación REST desde backend, límites y timeout.
+- Gmail: envío de resolución de baja, pendiente de configuración y prueba del incremento.
+
+| Workflow | Disparador | Función |
+|---|---|---|
+| WF-01 | Cada 5 minutos | Avisos por cambios de estado sin duplicados |
+| WF-02 | Diario 08:00 | Alertas por vencimientos próximos; purga de cola vencida en v0.10 |
+| WF-03 | Lunes 08:00 | Resumen administrativo para jefatura |
+
+Zona horaria America/Costa_Rica; también admiten disparador manual. La lógica de negocio se ejecuta en Express; n8n consume endpoints con `X-Workflow-Key`. [JSON exportados](workflows/) · [Documentación](docs/automatizaciones/README.md).
+
+## Estructura
+```text
+backend/
+  config/ controllers/ middlewares/ models/ routes/
+  services/agents/ scripts/ tests/ utils/
+  app.js server.js
+frontend/
+  src/components/ src/pages/ src/routes/ src/context/ src/services/
+database/
+  migrations/ seeders/ diagrams/
+docs/
+  ia/ automatizaciones/ seguridad/ gobernanza/
+workflows/
+  WF-01.json WF-02.json WF-03.json
+```
+
+## Instalación local
+Requisitos: Node.js 22, npm, Git y proyecto Supabase. Crear base académica independiente para pruebas cuando sea posible. Para una instalación nueva aplicar migraciones `001`–`004`, seeders SQL ordenados, luego `005_governance.sql` para v0.10; en una base existente no repetir migraciones iniciales. Bucket privado `sig-zmt-documentos`, PDF/PNG/JPEG, límite 6 MB. Ver documentación específica.
+
+```bash
+cd backend
+npm ci
+# Crear .env a partir de .env.example y completar valores privados
+npm run db:test
+npm run dev
+```
+En otra terminal:
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+Frontend local: http://localhost:5173. Vite usa proxy `/api` al backend local (puerto 3000); Vercel usa rewrites a Render. No colocar claves en frontend ni en variables VITE_.
+
+### Variables de entorno
+Usar `backend/.env.example` como referencia. Principales: `DATABASE_URL`, `DB_SSL`, `CLIENT_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `ENABLE_PUBLIC_REGISTRATION`, `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, `ENABLE_DEMO_AI`, `N8N_WORKFLOW_KEY`. Para v0.10: `GOV_DEMO_EMAIL`, `GOV_OUTBOX_KEY`, `GMAIL_SENDER`, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Nunca publicar `.env` ni credenciales. En Render configurar valores privados equivalentes; conservar los orígenes autorizados y HTTPS.
+
+## Datos de demostración y pruebas
+Con `NODE_ENV=development`, `ALLOW_DEMO_SEED=true` y credenciales de prueba configuradas localmente:
+```powershell
+cd backend
+npm run db:seed
+npm run db:seed:demo
+npm run db:seed:portal
+npm run db:seed:ia
+node scripts/checkGroq.js
+$env:NODE_ENV = "development"
+npm run test:integration
+```
+Habilitar `RUN_DEMO_INTEGRATION=true` y las tres contraseñas `TEST_*_PASSWORD` en `.env`. Los seeders no deben ejecutarse contra bases reales. La base Supabase compartida con Render refleja los datos de demostración. Las pruebas son principalmente de lectura y autorización, no certifican seguridad integral. Para comprobar frontend ejecutar `npm run build` desde `frontend`.
+
+## Seguridad y privacidad
+Cookies HttpOnly, SameSite Strict, HTTPS y Secure en producción; protección CSRF, control por permisos, RLS y bucket privado; uso de consultas parametrizadas, rate limits, auditoría y separación de secretos. Ver [Cookies](docs/seguridad/cookies.md) y [Gobernanza](docs/gobernanza/README.md). La aceptación de políticas se registra por versión. La baja conserva registros administrativos justificados y pseudonimiza la cuenta; no equivale a anonimización total ni sustituye revisión jurídica bajo Ley 8968.
+
+## Flujo de trabajo Git
+`main` para despliegue, `develop` para integración, `feature/*` para cambios. Revisar pruebas, compilación y ausencia de secretos antes de abrir PR.
+
+## Autor
+Andrés Pérez Leiva — FWD Costa Rica, proyecto final Full Stack. 2026.
