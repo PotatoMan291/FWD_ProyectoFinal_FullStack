@@ -11,5 +11,6 @@ router.get('/planes',p('planes.leer'),handle(()=>s.plans()));
 router.post('/planes',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createPlan(r.body,r.user.id),201));
 router.post('/planes/:id/versiones',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createVersion(r.params.id,r.body,r.user.id),201));
 router.get('/reportes',p('reportes.leer'),handle(r=>s.report(r.query)));
+router.get('/reportes/variados',p('reportes.leer'),handle(r=>s.variety(r.query)));
 router.get('/reportes/csv',p('reportes.leer','reportes.exportar'),async(r,res,next)=>{try{res.attachment('sig-zmt-reporte.csv').type('text/csv').send(s.csv(await s.report(r.query)));}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
 module.exports=router;
