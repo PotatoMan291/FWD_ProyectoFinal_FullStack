@@ -107,6 +107,15 @@ app.use("/api/gobernanza", require("./routes/governance.routes"));
 app.use("/api/indicadores", require("./routes/insights.routes"));
 app.use("/api/gestion", require("./routes/admin.routes"));
 app.use("/api/recuperacion", require("./routes/recovery.routes"));
+// Documentación de API; no modifica autenticación ni permisos.
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./config/openapi.json');
+app.get('/api/openapi.json', (req,res) => res.json(openapi));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+  swaggerOptions: { supportedSubmitMethods: ['get'], withCredentials: true,
+    persistAuthorization: false, validatorUrl: null },
+  customSiteTitle: 'SIG-ZMT | API REST'
+}));
 // Manejo de errores
 app.use(notFound);
 app.use(errorHandler);
