@@ -22,6 +22,7 @@ import { NavLink } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 const internalMenu = [
+  {label:"Bitácora",icon:ClipboardList,permission:"auditoria.leer",path:"/auditoria"},
   {label:"Gobernanza",icon:ShieldCheck,permission:"gobernanza.gestionar",path:"/gobernanza"},
   {label:"Accesos de solicitantes", icon:ShieldCheck, permission:"expedientes.gestionar", path:"/portal/gestion"},
   {
@@ -97,6 +98,7 @@ const internalMenu = [
   },
   {
     label: "Administración",
+    path: "/administracion",
     icon: ShieldCheck,
     permission: "usuarios.gestionar",
   },

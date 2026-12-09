@@ -156,6 +156,7 @@ export default function LoginPage() {
       <Link to="/estado" className="block text-center mt-6 text-xs text-muted">
         Consultar estado del sistema
       </Link>
+    <Link to="/recuperar" className="block text-center mt-4 text-turquesa underline text-sm">¿Olvidaste tu contraseña?</Link>
     <Link to="/politicas" className="block text-center mt-4 text-turquesa underline text-sm">Política de privacidad y términos de uso</Link>
     </AuthLayout>
   );
