@@ -1,3 +1,5 @@
+import AdminPage from "../pages/admin/AdminPage";
+import RecoveryPage from "../pages/auth/RecoveryPage";
 import InsightsPage from "../pages/insights/InsightsPage";
 import GovernancePage, {PublicPolicies} from "../pages/governance/GovernancePage";
 import AiPage from "../pages/ai/AiPage";
@@ -30,6 +32,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
 
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/recuperar" element={<RecoveryPage key="request" />} />
+      <Route path="/restablecer" element={<RecoveryPage key="reset" reset />} />
 
       <Route path="/politicas" element={<PublicPolicies />} />
       <Route path="/estado" element={<SystemStatusPage />} />
@@ -37,6 +41,8 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ProtectedRoute roles={["administrador"]} permission="usuarios.gestionar" />}><Route path="/administracion" element={<AdminPage key="admin" />} /></Route>
+          <Route element={<ProtectedRoute roles={["administrador","jefatura"]} permission="auditoria.leer" />}><Route path="/auditoria" element={<AdminPage key="audit" audit />} /></Route>
           <Route element={<ProtectedRoute permission="mapas.leer" />}><Route path="/mapas" element={<InsightsPage key="mapa" mode="mapa" />} /></Route>
           <Route element={<ProtectedRoute permission="reportes.leer" />}><Route path="/reportes" element={<InsightsPage key="reportes" mode="reportes" />} /></Route>
           <Route element={<ProtectedRoute permission="perfil.gestionar" />}><Route path="/perfil" element={<GovernancePage key="perfil" />} /></Route>

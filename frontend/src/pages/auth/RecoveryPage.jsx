@@ -1,0 +1,12 @@
+import {useState,useEffect} from 'react';
+import {Link} from 'react-router-dom';
+import AuthLayout from '../../components/auth/AuthLayout';
+import api from '../../services/api';
+export default function RecoveryPage({reset=false}){
+ const [token]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get('token')||'');
+ const [correo,setCorreo]=useState(''),[password,setPassword]=useState(''),[again,setAgain]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+ useEffect(()=>{if(reset&&window.location.hash)window.history.replaceState(null,'',window.location.pathname);},[reset]);
+ async function submit(e){e.preventDefault();setError('');setMessage('');if(reset&&password!==again){setError('Las contraseñas no coinciden.');return;}setBusy(true);try{const r=await api.post(`/recuperacion/${reset?'restablecer':'solicitar'}`,reset?{token,password}:{correo});setMessage(reset?'Contraseña actualizada. Inicie sesión nuevamente.':r.data.data.mensaje);setPassword('');setAgain('');}catch(e){setError(e.response?.data?.message||'No se pudo completar.');}finally{setBusy(false);}}
+ const field='w-full rounded-lg border border-borde px-3 py-2';
+ return <AuthLayout><h1 className="text-2xl font-bold mb-4">{reset?'Restablecer contraseña':'Recuperar contraseña'}</h1><form className="space-y-4" onSubmit={submit}>{reset?<><label className="block">Nueva contraseña<input className={field} type="password" autoComplete="new-password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)}/></label><label className="block">Confirmar contraseña<input className={field} type="password" autoComplete="new-password" minLength={12} required value={again} onChange={e=>setAgain(e.target.value)}/></label>{!token&&<p role="alert">Enlace inválido. Solicite uno nuevo.</p>}</>:<label className="block">Correo electrónico<input className={field} type="email" autoComplete="email" required value={correo} onChange={e=>setCorreo(e.target.value)}/></label>}<button disabled={busy||(reset&&(!token||!!message))} className="bg-turquesa text-white rounded-lg px-4 py-2 disabled:opacity-50">{busy?'Procesando...':reset?'Restablecer':'Solicitar enlace'}</button></form>{error&&<p role="alert" className="text-error mt-3">{error}</p>}{message&&<p role="status" className="mt-3">{message}</p>}<Link className="block text-turquesa mt-4" to="/login">Volver al inicio de sesión</Link></AuthLayout>;
+}

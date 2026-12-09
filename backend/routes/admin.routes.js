@@ -1,0 +1,17 @@
+const router=require('express').Router();
+const {authenticate,authorizeRoles:roles,authorizePermissions:p}=require('../middlewares/auth.middleware');
+const s=require('../services/admin.service');
+const h=fn=>async(req,res,next)=>{try{res.json({success:true,data:await fn(req)});}catch(e){if(e.name==='SequelizeUniqueConstraintError')return res.status(409).json({success:false,message:'Registro duplicado'});if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}};
+router.use(authenticate);
+router.patch('/perfil',p('perfil.gestionar'),h(r=>s.profile(r.user.id,r.body)));
+router.get('/auditoria',roles('administrador','jefatura'),p('auditoria.leer'),h(r=>s.logs(r.query.before)));
+router.use(roles('administrador'));
+router.get('/usuarios',p('usuarios.gestionar'),h(()=>s.users()));
+router.post('/usuarios',p('usuarios.gestionar'),h(r=>s.create(r.user.id,r.body)));
+router.patch('/usuarios/:id/estado',p('usuarios.gestionar'),h(r=>s.status(r.user.id,r.params.id,r.body)));
+router.patch('/usuarios/:id/rol',p('usuarios.gestionar','roles.gestionar'),h(r=>s.assign(r.user.id,r.params.id,r.body)));
+router.get('/roles',p('roles.gestionar'),h(()=>s.roles()));
+router.get('/catalogos/:tipo',p('catalogos.gestionar'),h(r=>s.catalog(r.params.tipo)));
+router.post('/catalogos/:tipo',p('catalogos.gestionar'),h(r=>s.saveCatalog(r.user.id,r.params.tipo,r.body)));
+router.put('/catalogos/:tipo/:id',p('catalogos.gestionar'),h(r=>s.saveCatalog(r.user.id,r.params.tipo,r.body,r.params.id)));
+module.exports=router;
