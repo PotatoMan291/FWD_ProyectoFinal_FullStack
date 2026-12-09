@@ -735,7 +735,17 @@ TableGroup inteligencia_artificial {
   ejecuciones_workflow
 }
 
+Table baja_notificaciones_pendientes {
+  solicitud_id integer [pk, ref: > solicitudes_baja.id]
+  destinatario_cifrado text [not null]
+  expira_at timestamptz [not null, default: `now() + interval '7 days'`]
+  intentos integer [not null, default: 0]
+  ultimo_intento timestamptz
+  estado varchar(20) [not null, default: 'pendiente', note: 'pendiente, enviando o error']
+}
+
 TableGroup gobernanza {
+  baja_notificaciones_pendientes
   bitacora_auditoria
   politicas
   consentimientos
