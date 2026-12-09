@@ -14,6 +14,12 @@ avaluos,7,documento_id,integer,null,32,0,YES,null,No,Sí
 avaluos,8,observaciones,text,null,null,null,YES,null,No,No
 avaluos,9,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
 avaluos,10,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
+baja_notificaciones_pendientes,1,solicitud_id,integer,null,32,0,NO,null,Sí,Sí
+baja_notificaciones_pendientes,2,destinatario_cifrado,text,null,null,null,NO,null,No,No
+baja_notificaciones_pendientes,3,expira_at,timestamp with time zone,null,null,null,NO,(now() + '7 days'::interval),No,No
+baja_notificaciones_pendientes,4,intentos,integer,null,32,0,NO,0,No,No
+baja_notificaciones_pendientes,5,ultimo_intento,timestamp with time zone,null,null,null,YES,null,No,No
+baja_notificaciones_pendientes,6,estado,character varying,20,null,null,NO,'pendiente'::character varying,No,No
 bitacora_auditoria,1,id,bigint,null,64,0,NO,null,Sí,No
 bitacora_auditoria,2,usuario_id,integer,null,32,0,YES,null,No,Sí
 bitacora_auditoria,3,accion,character varying,100,null,null,NO,null,No,No
@@ -93,9 +99,3 @@ contratos,4,fecha_firma,date,null,null,null,YES,null,No,No
 contratos,5,fecha_inicio,date,null,null,null,YES,null,No,No
 contratos,6,fecha_vencimiento,date,null,null,null,YES,null,No,No
 contratos,7,documento_id,integer,null,32,0,YES,null,No,Sí
-contratos,8,observaciones,text,null,null,null,YES,null,No,No
-contratos,9,created_at,timestamp with time zone,null,null,null,YES,now(),No,No
-contratos,10,updated_at,timestamp with time zone,null,null,null,YES,now(),No,No
-distritos,1,id,integer,null,32,0,NO,null,Sí,No
-distritos,2,nombre,character varying,100,null,null,NO,null,No,No
-distritos,3,activo,boolean,null,null,null,YES,true,No,No
