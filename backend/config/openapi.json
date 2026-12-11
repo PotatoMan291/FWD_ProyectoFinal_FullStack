@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "SIG-ZMT API",
-    "version": "0.14.0",
+    "version": "0.17.0",
     "description": "Prototipo académico. Inventario de rutas implementadas. Esquemas de respuesta genéricos y algunos cuerpos provisionales. Inicie sesión en React en el mismo origen; no copie el JWT. Pruebas interactivas limitadas a GET."
   },
   "servers": [
@@ -225,106 +225,6 @@
             "example": "1"
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada inválida"
-          },
-          "401": {
-            "description": "Sesión o credencial inválida"
-          },
-          "403": {
-            "description": "Permiso u origen no autorizado"
-          },
-          "404": {
-            "description": "Recurso no encontrado"
-          },
-          "409": {
-            "description": "Conflicto de estado"
-          },
-          "429": {
-            "description": "Límite de solicitudes"
-          },
-          "500": {
-            "description": "Error interno"
-          }
-        }
-      }
-    },
-    "/api/auth/test/admin": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "GET /api/auth/test/admin",
-        "description": "Ruta implementada en auth.routes.js. Aplican las validaciones y restricciones del backend; la documentación no concede permisos.",
-        "operationId": "get_api_auth_test_admin",
-        "security": [
-          {
-            "SessionCookie": []
-          }
-        ],
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Operación exitosa",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Entrada inválida"
-          },
-          "401": {
-            "description": "Sesión o credencial inválida"
-          },
-          "403": {
-            "description": "Permiso u origen no autorizado"
-          },
-          "404": {
-            "description": "Recurso no encontrado"
-          },
-          "409": {
-            "description": "Conflicto de estado"
-          },
-          "429": {
-            "description": "Límite de solicitudes"
-          },
-          "500": {
-            "description": "Error interno"
-          }
-        }
-      }
-    },
-    "/api/auth/test/predios": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "GET /api/auth/test/predios",
-        "description": "Ruta implementada en auth.routes.js. Aplican las validaciones y restricciones del backend; la documentación no concede permisos.",
-        "operationId": "get_api_auth_test_predios",
-        "security": [
-          {
-            "SessionCookie": []
-          }
-        ],
-        "parameters": [],
         "responses": {
           "200": {
             "description": "Operación exitosa",
@@ -2116,9 +2016,23 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "properties": {},
-                "description": "Consultar el controlador/servicio indicado para campos y restricciones exactos; esquema provisional."
+                "required": [
+                  "estado_id",
+                  "observaciones"
+                ],
+                "properties": {
+                  "estado_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "observaciones": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "visible_solicitante": {
+                    "type": "boolean"
+                  }
+                }
               }
             }
           }
@@ -5394,7 +5308,7 @@
           "ia"
         ],
         "summary": "GET /api/ia/expedientes",
-        "description": "Ruta implementada en ai.routes.js. Permisos específicos: ia.revision, expedientes.leer. Aplican las validaciones y restricciones del backend; la documentación no concede permisos.",
+        "description": "Expedientes DEMO-S6. Requiere expedientes.leer y al menos ia.revision o ia.analisis.",
         "operationId": "get_api_ia_expedientes",
         "security": [
           {
@@ -5573,20 +5487,30 @@
           }
         },
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
+                "required": [
+                  "text",
+                  "confirmado"
+                ],
                 "properties": {
                   "text": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 5000
                   },
                   "confirmado": {
                     "type": "boolean"
                   },
                   "expedienteId": {
-                    "type": "integer"
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "versionId": {
+                    "type": "integer",
+                    "nullable": true
                   }
                 }
               }
@@ -5645,7 +5569,8 @@
           "503": {
             "description": "Integración no disponible"
           }
-        }
+        },
+        "deprecated": true
       }
     },
     "/api/gobernanza/perfil": {
@@ -7719,6 +7644,601 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      }
+    },
+    "/api/administrativo/responsables": {
+      "get": {
+        "tags": [
+          "administrativo"
+        ],
+        "summary": "GET /api/administrativo/responsables",
+        "description": "Usuarios internos activos; tramites.gestionar.",
+        "operationId": "get_api_administrativo_responsables",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      }
+    },
+    "/api/administrativo/tramites/{id}/gestion": {
+      "patch": {
+        "tags": [
+          "administrativo"
+        ],
+        "summary": "PATCH /api/administrativo/tramites/{id}/gestion",
+        "description": "Actualizar responsable, plazo y observaciones internas; tramites.gestionar.",
+        "operationId": "patch_api_administrativo_tramites_id_gestion",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-SIG-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "responsable_id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "fecha_limite": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "observaciones": {
+                    "type": "string",
+                    "nullable": true,
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "responsable_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/concesiones/tipo-cambio": {
+      "get": {
+        "tags": [
+          "concesiones"
+        ],
+        "summary": "GET /api/concesiones/tipo-cambio",
+        "description": "Referencia cambiaria de Hacienda. No modifica avalúos. concesiones.leer.",
+        "operationId": "get_api_concesiones_tipo_cambio",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "503": {
+            "description": "Integración no disponible"
+          }
+        }
+      }
+    },
+    "/api/ia/expedientes/{id}/pdfs": {
+      "get": {
+        "tags": [
+          "ia"
+        ],
+        "summary": "GET /api/ia/expedientes/{id}/pdfs",
+        "description": "PDF de expedientes DEMO-S6; ia.revision, expedientes.leer y documentos.leer.",
+        "operationId": "get_api_ia_expedientes_id_pdfs",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          },
+          "503": {
+            "description": "Integración no disponible"
+          }
+        }
+      }
+    },
+    "/api/gestion/flujos/{id}": {
+      "get": {
+        "tags": [
+          "gestion"
+        ],
+        "summary": "GET /api/gestion/flujos/{id}",
+        "description": "Consulta configuración del tipo de trámite. Solo administrador con catalogos.gestionar.",
+        "operationId": "get_api_gestion_flujos_id",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "gestion"
+        ],
+        "summary": "POST /api/gestion/flujos/{id}",
+        "description": "Agregar o quitar requisitos y transiciones solo en tipos sin trámites.",
+        "operationId": "post_api_gestion_flujos_id",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-SIG-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accion": {
+                    "type": "string",
+                    "enum": [
+                      "requisito",
+                      "transicion",
+                      "quitar_requisito",
+                      "quitar_transicion"
+                    ]
+                  },
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "obligatorio": {
+                    "type": "boolean"
+                  },
+                  "origen": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "destino": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "accion"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/indicadores/planes/{id}/versiones/{vid}/archivo": {
+      "post": {
+        "tags": [
+          "indicadores"
+        ],
+        "summary": "POST /api/indicadores/planes/{id}/versiones/{vid}/archivo",
+        "description": "Adjunta PDF público o ficticio de hasta 5 MB. No permite reemplazar el archivo de una versión.",
+        "operationId": "post_api_indicadores_planes_id_versiones_vid_archivo",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-SIG-CSRF",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Archivo asociado"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión o credencial inválida"
+          },
+          "403": {
+            "description": "Permiso u origen no autorizado"
+          },
+          "404": {
+            "description": "Recurso no encontrado"
+          },
+          "409": {
+            "description": "Conflicto de estado"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "archivo"
+                ],
+                "properties": {
+                  "archivo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "indicadores"
+        ],
+        "summary": "GET /api/indicadores/planes/{id}/versiones/{vid}/archivo",
+        "description": "Descarga privada del PDF asociado a una versión; planes.leer y documentos.leer.",
+        "operationId": "get_api_indicadores_planes_id_versiones_vid_archivo",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "vid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archivo PDF",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }

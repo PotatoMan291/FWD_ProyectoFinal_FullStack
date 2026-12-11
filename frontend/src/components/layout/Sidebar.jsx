@@ -110,6 +110,7 @@ const internalMenu = [
   },
 ];
 
+const groups=[['General',['Inicio','Notificaciones']],['Gestión territorial',['Predios','Personas','Censos','Mapas y planes reguladores']],['Gestión administrativa',['Expedientes','Trámites','Seguimiento institucional','Concesiones','Accesos de solicitantes']],['Herramientas',['Asistentes de IA','Reportes']],['Configuración',['Administración','Gobernanza','Bitácora','Mi perfil']]];
 const applicantMenu = [
   {
     label: "Inicio",
@@ -163,58 +164,17 @@ export default function Sidebar({ onNavigate }) {
   };
 
   return (
-    <aside className="bg-petroleo text-white w-64 h-full flex flex-col">
+    <aside className="bg-petroleo text-white w-full h-full flex flex-col min-h-0">
       <div className="p-6 pr-12 border-b border-white/10">
         <p className="font-heading text-2xl font-bold">SIG-ZMT</p>
 
         <p className="text-white/70 text-xs mt-2">
-          Municipalidad de Puntarenas
+          Prototipo académico · Puntarenas
         </p>
       </div>
 
       <nav className="flex-1 overflow-y-auto p-3">
-        <p className="text-arena text-[10px] tracking-widest font-semibold px-3 py-4">
-          {applicant ? "PORTAL DEL SOLICITANTE" : "GESTIÓN ADMINISTRATIVA"}
-        </p>
-
-        {menu
-
-          .filter((item) => !item.permission || hasPermission(item.permission))
-
-          .map((item) => {
-            const Icon = item.icon;
-
-            if (!item.path) {
-              return (
-                <div
-                  key={item.label}
-                  title="Módulo pendiente de implementación"
-                  className="flex items-center gap-3 px-3 py-3 text-white/55 text-sm"
-                >
-                  <Icon size={18} />
-
-                  <span>{item.label}</span>
-                </div>
-              );
-            }
-
-            return (
-              <NavLink
-                key={item.label}
-                to={item.path}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-3 rounded-lg text-sm ${
-                    isActive ? "bg-turquesa text-white" : "hover:bg-white/10"
-                  }`
-                }
-              >
-                <Icon size={18} />
-
-                {item.label}
-              </NavLink>
-            );
-          })}
+        {(applicant?[['Portal del solicitante',applicantMenu.map(i=>i.label)]]:groups).map(([group,labels])=>{const items=labels.map(label=>menu.find(i=>i.label===label)).filter(i=>i&&(!i.permission||hasPermission(i.permission)));return items.length>0&&<section key={group} className="mb-3"><p className="text-arena text-[10px] tracking-wider font-semibold px-3 py-2 uppercase">{group}</p>{items.map(item=>{const Icon=item.icon;return <NavLink key={item.label} to={item.path} onClick={onNavigate} className={({isActive})=>`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm ${isActive?'bg-turquesa text-white':'hover:bg-white/10'}`}><Icon size={18} className="shrink-0"/><span>{item.label}</span></NavLink>})}</section>})}
       </nav>
 
       <div className="p-4 border-t border-white/10">

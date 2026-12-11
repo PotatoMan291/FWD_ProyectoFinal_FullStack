@@ -14,4 +14,5 @@ async function sendMail(to,subject,body){
 }
 const sendResolution=(to,id,body)=>sendMail(to,`SIG-ZMT - Resolucion de solicitud ${id}`,body);
 const sendRecovery=(to,body)=>sendMail(to,'SIG-ZMT - Recuperacion de contrasena',body);
-module.exports={configured,sendResolution,sendRecovery};
+const sendWorkflow=to=>sendMail(to,'SIG-ZMT - Nueva notificacion de demostracion','Tenes una nueva notificacion en el prototipo academico SIG-ZMT. Ingresa al sistema para consultarla. Este correo no constituye una comunicacion municipal oficial.');
+module.exports={configured,sendResolution,sendRecovery,sendWorkflow};

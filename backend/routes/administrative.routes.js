@@ -8,6 +8,8 @@ router.get('/expedientes/:id',p('expedientes.leer','personas.leer'),c.exp);
 router.post('/expedientes',p('expedientes.gestionar'),c.createExp);
 router.put('/expedientes/:id',p('expedientes.gestionar'),c.updateExp);
 router.get('/tramites',p('tramites.leer'),c.list('tramites'));
+router.get('/responsables',p('tramites.gestionar'),c.responsibles);
+router.patch('/tramites/:id/gestion',p('tramites.gestionar'),c.updateTram);
 router.get('/tramites/:id',p('tramites.leer'),c.tram);
 router.post('/tramites',p('tramites.gestionar'),c.createTram);
 router.patch('/tramites/:id/requisitos/:rid',p('tramites.gestionar'),c.requirement);

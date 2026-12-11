@@ -1,0 +1,16 @@
+require('dotenv').config({quiet:true});
+const request=require('supertest'),app=require('../app'),db=require('../config/database');
+const enabled=process.env.RUN_DEMO_INTEGRATION==='true'&&process.env.NODE_ENV==='development';
+(enabled?describe:describe.skip)('Cierre funcional y UX: autorización',()=>{let admin,chief,applicant;async function login(correo,password){const r=await request(app).post('/api/auth/login').set('X-SIG-CSRF','1').send({correo,password});if(r.status!==200)throw Error(`Login ${correo}: HTTP ${r.status}`);return r.headers['set-cookie'][0].split(';')[0];}beforeAll(async()=>{admin=await login('admin@sig-zmt.example',process.env.TEST_ADMIN_PASSWORD);chief=await login('jefatura@sig-zmt.example',process.env.TEST_JEFATURA_PASSWORD);applicant=await login('solicitante@sig-zmt.example',process.env.TEST_SOLICITANTE_PASSWORD)},60000);
+const get=(path,cookie)=>request(app).get('/api/'+path).set('Cookie',cookie);const patch=(path,cookie,body)=>request(app).patch('/api/'+path).set('Cookie',cookie).set('X-SIG-CSRF','1').send(body);
+test('admin obtiene responsables sin credenciales',async()=>{const r=await get('administrativo/responsables',admin);expect(r.status).toBe(200);expect(r.body.data.every(x=>Object.keys(x).sort().join(',')==='id,nombre')).toBe(true)});
+test('solicitante no consulta responsables',async()=>expect((await get('administrativo/responsables',applicant)).status).toBe(403));
+test('jefatura no modifica gestión',async()=>expect((await patch('administrativo/tramites/1/gestion',chief,{})).status).toBe(403));
+test('admin rechaza identificador de responsable inválido',async()=>expect((await patch('administrativo/tramites/1/gestion',admin,{responsable_id:0})).status).toBe(400));
+test('solicitante no consulta PDF de IA',async()=>expect((await get('ia/expedientes/1/pdfs',applicant)).status).toBe(403));
+test('jefatura no utiliza revisión documental',async()=>expect((await get('ia/expedientes/1/pdfs',chief)).status).toBe(403));
+test('solicitante no consulta flujos administrativos',async()=>expect((await get('gestion/flujos/1',applicant)).status).toBe(403));
+test('solicitante no descarga archivos de planes',async()=>expect((await get('indicadores/planes/1/versiones/1/archivo',applicant)).status).toBe(403));
+test('ruta temporal retirada',async()=>expect((await get('auth/test/admin',admin)).status).toBe(404));
+test('CSV ampliado contiene distribuciones',async()=>{const r=await get('indicadores/reportes/csv',admin);expect(r.status).toBe(200);expect(r.text).toMatch(/Distribución: distritos/);expect(r.text).toMatch(/Distribución: plazos/)});
+});afterAll(async()=>db.close());

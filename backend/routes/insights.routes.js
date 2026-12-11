@@ -1,6 +1,10 @@
 const router=require('express').Router();
 const {authenticate,authorizeRoles:roles,authorizePermissions:p}=require('../middlewares/auth.middleware');
 const s=require('../services/insights.service');
+const files=require('../services/plan-files.service');
+const multer=require('multer');
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:5242880,files:1,fields:1,parts:3}}).single('archivo');
+
 const handle=(fn,status=200)=>async(req,res,next)=>{try{res.status(status).json({success:true,data:await fn(req)});}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}};
 router.use(authenticate);
 router.get('/dashboard',handle(r=>s.dashboard(r.user)));
@@ -10,7 +14,10 @@ router.get('/mapa',p('mapas.leer','predios.leer'),handle(()=>s.points()));
 router.get('/planes',p('planes.leer'),handle(()=>s.plans()));
 router.post('/planes',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createPlan(r.body,r.user.id),201));
 router.post('/planes/:id/versiones',roles('administrador'),p('catalogos.gestionar','planes.leer'),handle(r=>s.createVersion(r.params.id,r.body,r.user.id),201));
+router.post('/planes/:id/versiones/:vid/archivo',roles('administrador'),p('catalogos.gestionar','planes.leer','documentos.gestionar'),upload,handle(r=>files.attach(r.params.id,r.params.vid,r.file,r.user.id),201));
+router.get('/planes/:id/versiones/:vid/archivo',p('planes.leer','documentos.leer'),async(r,res,next)=>{try{const b=await files.download(r.params.id,r.params.vid);res.set('Cache-Control','private, no-store');res.attachment('plan-regulador.pdf').type('application/octet-stream').send(b);}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
 router.get('/reportes',p('reportes.leer'),handle(r=>s.report(r.query)));
 router.get('/reportes/variados',p('reportes.leer'),handle(r=>s.variety(r.query)));
-router.get('/reportes/csv',p('reportes.leer','reportes.exportar'),async(r,res,next)=>{try{res.attachment('sig-zmt-reporte.csv').type('text/csv').send(s.csv(await s.report(r.query)));}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
+router.get('/reportes/csv',p('reportes.leer','reportes.exportar'),async(r,res,next)=>{try{res.attachment('sig-zmt-reporte.csv').type('text/csv').send(s.csv(await s.report(r.query),await s.variety(r.query)));}catch(e){if(e.status)return res.status(e.status).json({success:false,message:e.message});next(e);}});
+router.use((err,req,res,next)=>{if(err instanceof multer.MulterError)return res.status(err.code==='LIMIT_FILE_SIZE'?413:400).json({success:false,message:'Archivo demasiado grande o inválido'});next(err)});
 module.exports=router;

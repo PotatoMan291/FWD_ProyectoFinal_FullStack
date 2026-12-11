@@ -10,8 +10,6 @@ const registrationController = require("../controllers/registration.controller")
 
 const {
   authenticate,
-  authorizeRoles,
-  authorizePermissions,
 } = require("../middlewares/auth.middleware");
 
 const { validateRequest } = require("../middlewares/validation.middleware");
@@ -66,38 +64,6 @@ router.post(
 router.get("/me", authenticate, authController.me);
 
 router.post("/logout", authenticate, authController.logout);
-
-// Rutas temporales para comprobar permisos
-
-router.get(
-  "/test/admin",
-
-  authenticate,
-
-  authorizeRoles("administrador"),
-
-  (req, res) => {
-    res.json({
-      success: true,
-      message: "Acceso administrativo autorizado",
-    });
-  },
-);
-
-router.get(
-  "/test/predios",
-
-  authenticate,
-
-  authorizePermissions("predios.gestionar"),
-
-  (req, res) => {
-    res.json({
-      success: true,
-      message: "Gestión de predios autorizada",
-    });
-  },
-);
 
 router.get("/policies", registrationController.policies);
 
