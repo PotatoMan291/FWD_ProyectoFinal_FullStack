@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import AuthLayout from "../../components/auth/AuthLayout";
+import PolicyDialog from "../../components/ui/PolicyDialog";
 
 import PasswordInput from "../../components/auth/PasswordInput";
 
@@ -33,6 +34,7 @@ export default function RegisterPage() {
   const [initializing, setInitializing] = useState(true);
 
   const [error, setError] = useState("");
+  const [activePolicy, setActivePolicy] = useState(null);
 
   useEffect(() => {
     getPoliciesRequest()
@@ -206,15 +208,12 @@ export default function RegisterPage() {
 
           {policies.map((policy) => (
             <div key={policy.id} className="border border-borde rounded-lg p-3">
-              <details className="mb-3">
-                <summary className="cursor-pointer text-turquesa font-medium text-sm">
-                  {policy.titulo}
-                </summary>
-
-                <p className="text-muted text-xs mt-3 leading-relaxed whitespace-pre-wrap">
-                  {policy.contenido}
-                </p>
-              </details>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-sm">{policy.titulo}</span>
+                <button type="button" className="text-turquesa underline text-sm" onClick={() => setActivePolicy(policy)}>
+                  Leer documento completo
+                </button>
+              </div>
 
               <label className="flex gap-2 items-center text-xs">
                 <input
@@ -229,7 +228,7 @@ export default function RegisterPage() {
                     );
                   }}
                 />
-                Acepto la versión {policy.version}
+                He leído y acepto expresamente la versión {policy.version}
               </label>
             </div>
           ))}
@@ -248,6 +247,7 @@ export default function RegisterPage() {
         Volver al inicio de sesión
       </Link>
     <Link to="/politicas" className="block text-center mt-4 text-turquesa underline text-sm">Política de privacidad y términos de uso</Link>
+      {activePolicy && <PolicyDialog policy={activePolicy} onClose={() => setActivePolicy(null)} />}
     </AuthLayout>
   );
 }

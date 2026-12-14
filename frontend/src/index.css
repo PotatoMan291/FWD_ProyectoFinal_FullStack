@@ -132,3 +132,50 @@ html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-alert :is(.swa
   body:has(.sig-print-report) .sig-print-report {position:absolute;left:0;top:0;width:100%;margin:0;border:0;}
   body:has(.sig-print-report) .sig-no-print {display:none!important;}
 }
+
+/* Cierre UX: evita desbordamientos de los módulos y conserva el libro de marca. */
+.sig-main {overflow-wrap:anywhere;}
+.sig-main :is(section,article,form,.grid,.flex) {min-width:0;}
+.sig-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {max-width:100%;min-width:0;}
+.sig-main :is(button,a) {overflow-wrap:anywhere;}
+.sig-main .overflow-x-auto {max-width:100%;}
+.sig-main .recharts-responsive-container {min-width:0;}
+@media(max-width:639px){.sig-main h1{font-size:1.5rem;line-height:1.25}.sig-main h2{font-size:1.125rem}.sig-main .p-5,.sig-main .p-6{padding:1rem}.sig-main button{min-height:40px}.sig-main .flex.justify-between{flex-wrap:wrap}.sig-main .leaflet-container{max-height:55vh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+@media print{#main-sidebar,header,footer{display:none!important}.sig-main{padding:0!important;max-width:none!important}.lg\:ml-64{margin-left:0!important}}
+
+.sig-main [hidden] {display:none!important;}
+
+/* Navegación lateral: conserva el logo original en tema claro y una versión monocroma en oscuro/alto contraste. */
+.sig-sidebar { background:var(--color-surface); color:var(--color-text); border-right:1px solid var(--color-border); }
+.sig-sidebar-group { color:var(--color-muted); }
+.sig-sidebar-link { color:var(--color-text); transition:background-color .15s ease,color .15s ease; }
+.sig-sidebar-link:hover { background:var(--color-background); }
+.sig-sidebar-active { display:flex; align-items:center; gap:.75rem; padding:.625rem .75rem; border-radius:.5rem; background:var(--color-secondary); color:#fff; }
+html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-sidebar-logo { filter:brightness(0) invert(1); }
+html[data-sig-theme="contrast"] .sig-sidebar-active { background:#ffff00; color:#000; }
+
+.sig-policy-dialog { background:var(--color-surface); color:var(--color-text); }
+.sig-policy-dialog::backdrop { background:rgba(0,0,0,.6); }
+.sig-policy-dialog h2 { color:var(--color-primary); }
+
+
+/* Tema claro: superficies con matices suaves para evitar una interfaz completamente blanca.
+   Las variables de dark/contrast permanecen intactas. */
+html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) {
+  --color-background: #edf3f5;
+  --color-surface: #fbfdfe;
+  --color-fondo: #e8f0f3;
+  --color-border: #d5e2e7;
+}
+html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) body {
+  background-image: linear-gradient(145deg, rgba(24,123,137,.055), transparent 42%),
+                    radial-gradient(circle at 92% 4%, rgba(216,182,122,.10), transparent 26%);
+  background-attachment: fixed;
+}
+html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) .sig-main > :is(section,article) {
+  box-shadow: 0 3px 14px rgba(16,59,73,.045);
+}
+html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) .sig-main .bg-white {
+  background-color: var(--color-surface);
+}

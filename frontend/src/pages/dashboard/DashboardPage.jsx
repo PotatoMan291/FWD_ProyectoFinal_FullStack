@@ -1,4 +1,5 @@
 import {useEffect,useState} from "react";
+import {Link} from "react-router-dom";
 import api from "../../services/api";
 import {Loading} from "../../components/ui/Feedback";
 import {
@@ -78,6 +79,7 @@ export default function DashboardPage() {
   const [data,setData]=useState(null),[error,setError]=useState('');
   useEffect(()=>{let live=true;setData(null);setError('');api.get('/indicadores/dashboard').then(r=>{if(live)setData(r.data.data);}).catch(e=>{if(live)setError(e.response?.data?.message||'No fue posible consultar indicadores.');});return()=>{live=false};},[user.id,user.rol]);
 
+  const shortcuts={administrador:[['Administración','/administracion'],['Expedientes','/expedientes'],['Asistentes IA','/ia'],['Reportes','/reportes']],funcionario:[['Predios','/predios'],['Trámites','/tramites'],['Expedientes','/expedientes'],['Notificaciones','/notificaciones']],jefatura:[['Reportes','/reportes'],['Trámites','/tramites'],['Auditoría','/auditoria'],['Concesiones','/concesiones']],solicitante:[['Mis expedientes','/portal/expedientes'],['Mis requisitos','/portal/requisitos'],['Notificaciones','/notificaciones'],['Mi perfil','/perfil']]}[user.rol];
   const firstName = user.nombre.split(" ")[0];
 
   return (
@@ -115,6 +117,7 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      <section className="bg-white border border-borde rounded-xl p-4 mt-6"><h2 className="text-xl font-semibold mb-3">Accesos rápidos</h2><div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">{shortcuts.map(([label,to])=><Link key={to} to={to} className="border border-borde rounded-lg p-3 font-medium text-turquesa hover:bg-fondo">{label} →</Link>)}</div></section>
       <section className="bg-white border border-borde rounded-xl p-6 mt-6">
         <h2 className="text-xl font-semibold">
           {user.rol === "solicitante"
