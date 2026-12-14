@@ -17,7 +17,7 @@ async function catalog(u){
  const rows=await q('SELECT codigo FROM agentes_ia WHERE activo=true');
  const active=code=>rows.some(r=>r.codigo===code);
  const available=agents.filter(a=>allowed(u,a)&&active(a[0])).map(([codigo,nombre,permiso])=>({codigo,nombre,permiso}));
- if(!isApplicant(u)&&anyInternalAgent(u)&&active(routerCode))available.push({codigo:routerCode,nombre:'Enrutador inteligente',permiso:'enrutador'});
+ if(active(routerCode)&&(isApplicant(u)?Array.isArray(u.permisos)&&u.permisos.includes('ia.publico'):anyInternalAgent(u)))available.push({codigo:routerCode,nombre:'Enrutador inteligente',permiso:'enrutador'});
  return available;
 }
 async function createLog(u,code,text){
@@ -65,7 +65,7 @@ async function classify(text,availableCodes){
 }
 async function execute(u,code,b){
  if(code!==routerCode)return executeOne(u,code,b);
- if(isApplicant(u)||!anyInternalAgent(u))fail(403,'El enrutador no está autorizado para este perfil','FORBIDDEN');
+ if(isApplicant(u)){if(!Array.isArray(u.permisos)||!u.permisos.includes('ia.publico'))fail(403,'El asistente público no está autorizado para este perfil','FORBIDDEN');}else if(!anyInternalAgent(u))fail(403,'El enrutador no está autorizado para este perfil','FORBIDDEN');
  if(process.env.ENABLE_DEMO_AI!=='true')fail(503,'IA de demostración deshabilitada','CONFIG');
  if(b.confirmado!==true||typeof b.text!=='string'||!b.text.trim()||b.text.length>5000)fail(400,'Ingrese texto de hasta 5000 caracteres y confirme su uso','INPUT');
  const routerLog=await createLog(u,routerCode,b.text),start=Date.now();
