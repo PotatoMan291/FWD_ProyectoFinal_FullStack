@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Accessibility as AccessIcon} from 'lucide-react';
+import {PersonStanding as AccessIcon} from 'lucide-react';
 const defaults={theme:'light',large:false,motion:false};
 function read(){try{const v=JSON.parse(localStorage.getItem('sig-zmt-accessibility'));return {...defaults,...v,theme:['light','dark','contrast'].includes(v?.theme)?v.theme:'light'}}catch{return defaults}}
 export default function Accessibility(){const [prefs,setPrefs]=useState(read);

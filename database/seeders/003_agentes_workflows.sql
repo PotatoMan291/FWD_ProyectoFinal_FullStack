@@ -21,6 +21,11 @@ VALUES
     'IA-04',
     'Analista administrativo',
     'Análisis de expedientes e indicadores'
+),
+(
+    'IA-05',
+    'Enrutador inteligente',
+    'Clasifica la intención y deriva a uno de los cuatro agentes autorizados sin ejecutar decisiones'
 )
 ON CONFLICT (codigo) DO NOTHING;
 

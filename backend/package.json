@@ -17,7 +17,8 @@
     "test:governance": "jest --runInBand tests/governance.test.js",
     "db:seed:indicadores": "node scripts/seedInsightsDemo.js",
     "drive:sync": "node scripts/syncDrive.js --confirm-public",
-    "test:providers": "node --test checks/providers.check.js"
+    "test:providers": "node --test checks/providers.check.js",
+    "test:ai": "jest --runInBand tests/ai-router.test.js"
   },
   "keywords": [],
   "author": "",

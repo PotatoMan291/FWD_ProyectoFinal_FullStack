@@ -47,7 +47,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute permission="reportes.leer" />}><Route path="/reportes" element={<InsightsPage key="reportes" mode="reportes" />} /></Route>
           <Route element={<ProtectedRoute permission="perfil.gestionar" />}><Route path="/perfil" element={<GovernancePage key="perfil" />} /></Route>
           <Route element={<ProtectedRoute roles={["administrador"]} permission="gobernanza.gestionar" />}><Route path="/gobernanza" element={<GovernancePage key="gestion" admin />} /></Route>
-          <Route element={<ProtectedRoute permission="ia.rag" />}><Route path="/ia" element={<AiPage />} /></Route>
+          <Route element={<ProtectedRoute />}><Route path="/ia" element={<AiPage />} /></Route>
           <Route element={<ProtectedRoute roles={['solicitante']} permission="portal.consultar" />}>
             <Route path="/portal/expedientes" element={<PortalPage key="exp" mode="expedientes" />} />
             <Route path="/portal/expedientes/:id" element={<PortalPage key="detail" mode="detalle" />} />
