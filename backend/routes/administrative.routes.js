@@ -4,7 +4,7 @@ const c=require('../controllers/administrative.controller');
 router.use(authenticate);
 router.get('/catalogos',p('expedientes.leer','tramites.leer','predios.leer'),c.catalogs);
 router.get('/expedientes',p('expedientes.leer'),c.list('expedientes'));
-router.get('/expedientes/:id',p('expedientes.leer','personas.leer'),c.exp);
+router.get('/expedientes/:id',p('expedientes.leer'),c.exp);
 router.post('/expedientes',p('expedientes.gestionar'),c.createExp);
 router.put('/expedientes/:id',p('expedientes.gestionar'),c.updateExp);
 router.get('/tramites',p('tramites.leer'),c.list('tramites'));

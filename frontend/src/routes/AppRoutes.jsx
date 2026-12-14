@@ -1,3 +1,4 @@
+import DetailErrorBoundary from "../components/ui/DetailErrorBoundary";
 import AdminPage from "../pages/admin/AdminPage";
 import RecoveryPage from "../pages/auth/RecoveryPage";
 import InsightsPage from "../pages/insights/InsightsPage";
@@ -74,7 +75,7 @@ export default function AppRoutes() {
           <Route element={<ProtectedRoute permission="concesiones.leer" />}><Route path="/concesiones" element={<ConcessionsPage />} /></Route>
           <Route element={<ProtectedRoute permission="expedientes.leer" />}>
             <Route path="/expedientes" element={<AdministrativePage key="expedientes-list" resource="expedientes" />} />
-            <Route path="/expedientes/:id" element={<AdministrativePage key="expedientes-detail" resource="expedientes" mode="detail" />} />
+            <Route path="/expedientes/:id" element={<DetailErrorBoundary resource="expedientes"><AdministrativePage key="expedientes-detail" resource="expedientes" mode="detail" /></DetailErrorBoundary>} />
           </Route>
           <Route element={<ProtectedRoute permission="expedientes.gestionar" />}>
             <Route path="/expedientes/nuevo" element={<AdministrativePage key="expedientes-new" resource="expedientes" mode="new" />} />
@@ -82,7 +83,7 @@ export default function AppRoutes() {
           </Route>
           <Route element={<ProtectedRoute permission="tramites.leer" />}>
             <Route path="/tramites" element={<AdministrativePage key="tramites-list" resource="tramites" />} />
-            <Route path="/tramites/:id" element={<AdministrativePage key="tramites-detail" resource="tramites" mode="detail" />} />
+            <Route path="/tramites/:id" element={<DetailErrorBoundary resource="tramites"><AdministrativePage key="tramites-detail" resource="tramites" mode="detail" /></DetailErrorBoundary>} />
           </Route>
           <Route element={<ProtectedRoute permission="tramites.gestionar" />}>
             <Route path="/tramites/nuevo" element={<AdministrativePage key="tramites-new" resource="tramites" mode="new" />} />

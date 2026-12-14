@@ -30,7 +30,7 @@ SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la 
 - Expedientes, trámites, requisitos, estados e historial; documentos privados, versiones y descargas autorizadas.
 - Revisiones técnicas, Concejo Municipal, Planificación Urbana; concesiones, avalúos, contratos, cánones, comprobantes y servicios públicos.
 - Portal de solicitantes con autorización explícita por expediente, requisitos, documentos visibles y notificaciones.
-- Cuatro agentes Groq especializados más IA-05 (enrutador inteligente), con registro de ejecuciones; RAG público con filtro de fuentes autorizadas para solicitantes; API de Hacienda y conversor informativo.
+- Cuatro agentes Groq especializados más IA-05 (enrutador inteligente), con registro de ejecuciones; el frontend presenta únicamente IA-05 y el backend conserva los agentes especializados como destinos internos; RAG público con filtro de fuentes autorizadas para solicitantes; API de Hacienda y conversor informativo.
 - Tres workflows n8n para cambios de estado, vencimientos y reportes semanales; JSON y documentación en el repositorio.
 - Interfaz responsiva, SweetAlert2, animaciones de carga y preferencias de accesibilidad.
 - Seeders y 28 pruebas de integración iniciales.
@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 ## Tecnologías
-React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts disponibles para módulos posteriores.
+React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts para mapas e indicadores.
 
 ## Roles
 | Rol | Responsabilidad |
@@ -64,7 +64,7 @@ React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22
 | Administrador | Gestión interna, accesos, agentes, gobernanza |
 | Funcionario | Gestión administrativa, documentos y agentes autorizados |
 | Jefatura | Consulta, seguimiento, reportes y agentes autorizados |
-| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones, perfil y asistente RAG público IA-01 |
+| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones, perfil y asistente automático IA-05 limitado a IA-01 y fuentes públicas |
 
 ## Agentes IA
 | Código | Agente | Entrada y salida |
@@ -157,3 +157,31 @@ Andrés Pérez Leiva — FWD Costa Rica, proyecto final Full Stack. 2026.
 - Solicitantes: acceso restringido a IA-01 y únicamente a fuentes con `acceso_publico=true`. La migración agrega `ia.publico`; las fuentes Drive permanecen privadas por defecto y solo se marcan públicas al sincronizar una carpeta previamente revisada y con `DRIVE_PUBLIC_KNOWLEDGE=true` en el backend.
 - Interfaz: lectura de privacidad y términos en diálogo accesible durante el registro, icono de accesibilidad tipo persona, logotipo en la barra lateral y limpieza del texto de recuperación no disponible en login.
 - La migración `database/migrations/006_sprint18_ai_public_router.sql` debe ejecutarse antes de probar IA-05 o el acceso RAG del solicitante en una base ya existente. Las fuentes Drive permanecen privadas por defecto; si una carpeta fue revisada como exclusivamente pública o ficticia, configure `DRIVE_PUBLIC_KNOWLEDGE=true` antes de sincronizarla. No use esta opción para carpetas mixtas o privadas.
+
+
+## Sprint 19 — Correcciones finales y cierre
+
+- Interfaz de IA: el usuario interactúa únicamente con IA-05; la selección del agente especializado queda a cargo del enrutador en backend. IA-01 a IA-04 permanecen como servicios internos.
+- Acceso a expedientes: la consulta del detalle requiere `expedientes.leer`. La información de personas vinculadas se incorpora únicamente cuando el usuario también tiene `personas.leer`; la falta de ese permiso no bloquea el detalle del expediente.
+- Detalles administrativos: normalización defensiva de las colecciones de personas, requisitos, historial y transiciones para evitar errores de renderizado cuando una respuesta no incluye una colección opcional.
+- Recuperación de interfaz: las vistas de detalle de expedientes y trámites cuentan con un límite de error de React que muestra una salida recuperable en vez de una pantalla vacía y registra el error técnico en la consola.
+- La información de detalle continúa sujeta a los permisos del backend. La pantalla de recuperación no reemplaza ni amplía la autorización del servidor.
+
+### Validación de cierre
+
+Después de aplicar los archivos de este incremento, ejecutar desde `backend`:
+
+```bash
+npm run test:integration
+npm run test:providers
+npm run test:ai
+```
+
+Y desde `frontend`:
+
+```bash
+npm run build
+npm run lint
+```
+
+La validación en el entorno desplegado debe incluir abrir un expediente y un trámite con cada rol autorizado, comprobar la pestaña de documentos y verificar que los usuarios sin `personas.leer` puedan consultar los datos generales del expediente sin recibir la lista de personas vinculadas. Mantener datos ficticios o públicos y no incluir credenciales en el repositorio.
