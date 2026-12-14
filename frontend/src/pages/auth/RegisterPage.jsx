@@ -1,4 +1,4 @@
-import {notifyRegistration} from "../../components/ui/Feedback";
+import { notifyRegistration } from "../../components/ui/Feedback";
 import { useEffect, useState } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -24,30 +24,23 @@ export default function RegisterPage() {
   });
 
   const [policies, setPolicies] = useState([]);
-
   const [accepted, setAccepted] = useState([]);
-
   const [enabled, setEnabled] = useState(false);
-
   const [loading, setLoading] = useState(false);
-
   const [initializing, setInitializing] = useState(true);
-
   const [error, setError] = useState("");
   const [activePolicy, setActivePolicy] = useState(null);
 
   useEffect(() => {
     getPoliciesRequest()
       .then((result) => {
-        setPolicies(result.data);
-
-        setEnabled(result.enabled && result.data.length === 2);
+        const currentPolicies = Array.isArray(result?.data) ? result.data : [];
+        setPolicies(currentPolicies);
+        setEnabled(result?.enabled === true && currentPolicies.length === 2);
       })
-
       .catch(() => {
         setError("No fue posible consultar las condiciones de registro.");
       })
-
       .finally(() => {
         setInitializing(false);
       });
@@ -56,25 +49,21 @@ export default function RegisterPage() {
   const updateField = (event) => {
     setForm({
       ...form,
-
       [event.target.name]: event.target.value,
     });
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     setError("");
 
     if (form.password !== form.confirmPassword) {
       setError("Las contraseñas no coinciden");
-
       return;
     }
 
     if (!enabled || accepted.length !== policies.length) {
       setError("Debe aceptar las políticas vigentes");
-
       return;
     }
 
@@ -83,18 +72,13 @@ export default function RegisterPage() {
     try {
       await registerRequest({
         nombre: form.nombre,
-
         correo: form.correo,
-
         password: form.password,
-
         politicas_aceptadas: accepted,
       });
 
       await notifyRegistration();
-      navigate("/login", {
-        replace: true,
-      });
+      navigate("/login", { replace: true });
     } catch (error) {
       setError(
         error.response?.data?.message || "No fue posible crear la cuenta",
@@ -102,6 +86,14 @@ export default function RegisterPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const openPolicies = () => {
+    if (policies.length > 0) {
+      setActivePolicy(policies[0]);
+      return;
+    }
+    navigate("/politicas");
   };
 
   return (
@@ -130,7 +122,9 @@ export default function RegisterPage() {
         <p>Consultando condiciones de registro...</p>
       ) : !enabled ? (
         <p className="text-muted">
-          El registro público no está disponible actualmente.
+          El registro público está deshabilitado en este entorno. El
+          administrador debe habilitar ENABLE_PUBLIC_REGISTRATION=true en las
+          variables de entorno del backend y reiniciar el servicio.
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -138,7 +132,6 @@ export default function RegisterPage() {
             <label htmlFor="nombre" className="block font-medium mb-2">
               Nombre completo
             </label>
-
             <input
               id="nombre"
               name="nombre"
@@ -147,7 +140,7 @@ export default function RegisterPage() {
               required
               minLength={3}
               maxLength={150}
-              className="w-full border border-borde rounded-lg p-3"
+              className="w-full border border-borde rounded-lg p-3 bg-white text-slate-900 placeholder:text-slate-400"
             />
           </div>
 
@@ -155,7 +148,6 @@ export default function RegisterPage() {
             <label htmlFor="correo" className="block font-medium mb-2">
               Correo electrónico
             </label>
-
             <input
               id="correo"
               name="correo"
@@ -163,7 +155,7 @@ export default function RegisterPage() {
               required
               value={form.correo}
               onChange={updateField}
-              className="w-full border border-borde rounded-lg p-3"
+              className="w-full border border-borde rounded-lg p-3 bg-white text-slate-900 placeholder:text-slate-400"
             />
           </div>
 
@@ -171,19 +163,14 @@ export default function RegisterPage() {
             <label htmlFor="password" className="block font-medium mb-2">
               Contraseña
             </label>
-
             <PasswordInput
               value={form.password}
               minLength={12}
               autoComplete="new-password"
               onChange={(event) =>
-                setForm({
-                  ...form,
-                  password: event.target.value,
-                })
+                setForm({ ...form, password: event.target.value })
               }
             />
-
             <p className="text-xs text-muted mt-2">Mínimo 12 caracteres.</p>
           </div>
 
@@ -191,17 +178,13 @@ export default function RegisterPage() {
             <label htmlFor="confirmPassword" className="block font-medium mb-2">
               Confirmar contraseña
             </label>
-
             <PasswordInput
               id="confirmPassword"
               value={form.confirmPassword}
               minLength={12}
               autoComplete="new-password"
               onChange={(event) =>
-                setForm({
-                  ...form,
-                  confirmPassword: event.target.value,
-                })
+                setForm({ ...form, confirmPassword: event.target.value })
               }
             />
           </div>
@@ -210,7 +193,11 @@ export default function RegisterPage() {
             <div key={policy.id} className="border border-borde rounded-lg p-3">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-medium text-sm">{policy.titulo}</span>
-                <button type="button" className="text-turquesa underline text-sm" onClick={() => setActivePolicy(policy)}>
+                <button
+                  type="button"
+                  className="text-turquesa underline text-sm"
+                  onClick={() => setActivePolicy(policy)}
+                >
                   Leer documento completo
                 </button>
               </div>
@@ -246,8 +233,20 @@ export default function RegisterPage() {
       <Link to="/login" className="block text-center mt-6 text-turquesa">
         Volver al inicio de sesión
       </Link>
-    <Link to="/politicas" className="block text-center mt-4 text-turquesa underline text-sm">Política de privacidad y términos de uso</Link>
-      {activePolicy && <PolicyDialog policy={activePolicy} onClose={() => setActivePolicy(null)} />}
+      <button
+        type="button"
+        onClick={openPolicies}
+        className="block mx-auto mt-4 text-turquesa underline text-sm"
+      >
+        Política de privacidad y términos de uso
+      </button>
+
+      {activePolicy && (
+        <PolicyDialog
+          policy={activePolicy}
+          onClose={() => setActivePolicy(null)}
+        />
+      )}
     </AuthLayout>
   );
 }

@@ -179,3 +179,14 @@ html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) .sig-main > :
 html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) .sig-main .bg-white {
   background-color: var(--color-surface);
 }
+
+/* Formularios de acceso: campos claramente diferenciados en tema claro. */
+html:not([data-sig-theme="dark"]):not([data-sig-theme="contrast"]) .sig-auth-brand + main :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  background-color: #fff;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+html:is([data-sig-theme="dark"],[data-sig-theme="contrast"]) .sig-auth-brand + main :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
