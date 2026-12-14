@@ -46,7 +46,7 @@ VALUES
 ('reportes.leer', 'Consultar reportes'),
 ('reportes.exportar', 'Exportar reportes'),
 ('auditoria.leer', 'Consultar auditoría'),
-('ia.rag', 'Utilizar asistente RAG'),
+('ia.rag', 'Utilizar asistente RAG'),\n('ia.publico', 'Consultar asistente de información pública'),
 ('ia.revision', 'Utilizar revisión documental'),
 ('ia.redaccion', 'Utilizar redacción administrativa'),
 ('ia.analisis', 'Utilizar analista IA'),
@@ -145,6 +145,7 @@ WHERE r.nombre = 'solicitante'
 AND p.codigo IN (
     'portal.consultar',
     'portal.documentos',
+    'ia.publico',
     'perfil.gestionar',
     'notificaciones.leer'
 )

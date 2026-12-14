@@ -30,7 +30,7 @@ SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la 
 - Expedientes, trámites, requisitos, estados e historial; documentos privados, versiones y descargas autorizadas.
 - Revisiones técnicas, Concejo Municipal, Planificación Urbana; concesiones, avalúos, contratos, cánones, comprobantes y servicios públicos.
 - Portal de solicitantes con autorización explícita por expediente, requisitos, documentos visibles y notificaciones.
-- Cuatro agentes Groq con registro de ejecuciones; RAG léxico de fuentes académicas en PostgreSQL; API de Hacienda y conversor informativo.
+- Cuatro agentes Groq especializados más IA-05 (enrutador inteligente), con registro de ejecuciones; el frontend presenta únicamente IA-05 y el backend conserva los agentes especializados como destinos internos; RAG público con filtro de fuentes autorizadas para solicitantes; API de Hacienda y conversor informativo.
 - Tres workflows n8n para cambios de estado, vencimientos y reportes semanales; JSON y documentación en el repositorio.
 - Interfaz responsiva, SweetAlert2, animaciones de carga y preferencias de accesibilidad.
 - Seeders y 28 pruebas de integración iniciales.
@@ -40,7 +40,7 @@ SIG-ZMT es un prototipo Full Stack para apoyar la gestión administrativa de la 
 - Ocho pruebas no destructivas adicionales (36 previstas en conjunto); configuración Gmail y ejecución real pendientes de validación.
 
 ### Pendientes
-- Mapas, planes reguladores, dashboards dinámicos, reportes/exportaciones; sincronización de Drive para RAG, recuperación de contraseña, administración general de usuarios y catálogos, auditoría final, Swagger y documentación de entrega. Evaluación integral de seguridad, accesibilidad y retención jurídica. No se afirma cumplimiento legal certificado.
+- Validar la migración 006 y las nuevas funciones en la instancia Supabase/Vercel/Render; ejecutar pruebas de integración con credenciales propias; revisión final de seguridad, accesibilidad y retención jurídica. Las políticas requieren revisión institucional antes de cualquier uso real. No se afirma cumplimiento legal certificado.
 
 ## Arquitectura
 ```mermaid
@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 ## Tecnologías
-React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts disponibles para módulos posteriores.
+React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22, Express, Sequelize, PostgreSQL, bcrypt, JWT, Helmet, Multer, Jest, Supertest; Supabase Storage; Groq REST, Hacienda, n8n y Gmail REST (nuevo). Leaflet y Recharts para mapas e indicadores.
 
 ## Roles
 | Rol | Responsabilidad |
@@ -64,7 +64,7 @@ React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22
 | Administrador | Gestión interna, accesos, agentes, gobernanza |
 | Funcionario | Gestión administrativa, documentos y agentes autorizados |
 | Jefatura | Consulta, seguimiento, reportes y agentes autorizados |
-| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones y perfil |
+| Solicitante | Consulta exclusiva de expedientes autorizados, requisitos, documentos visibles, notificaciones, perfil y asistente automático IA-05 limitado a IA-01 y fuentes públicas |
 
 ## Agentes IA
 | Código | Agente | Entrada y salida |
@@ -72,9 +72,9 @@ React, Vite, Tailwind CSS, React Router, Axios, Lucide y SweetAlert2; Node.js 22
 | IA-01 | Consulta normativa RAG | Pregunta → respuesta con evidencia recuperada |
 | IA-02 | Revisor documental | Expediente ficticio y texto → observaciones del checklist |
 | IA-03 | Redacción | Instrucción → borrador no oficial |
-| IA-04 | Analista administrativo | Pregunta e indicadores agregados → análisis |
+| IA-04 | Analista administrativo | Pregunta e indicadores agregados → análisis |\n| IA-05 | Enrutador inteligente | Consulta → clasificación IA-01..04 y ejecución solo si el usuario tiene permiso |
 
-Proveedor Groq; modelo configurable `GROQ_MODEL` (por defecto `openai/gpt-oss-20b`). Cada agente reside en `backend/services/agents/` y registra usuario, agente, proveedor, modelo, estado, duración y tokens en `ejecuciones_ia`; no se guardan prompts completos. Las respuestas requieren supervisión humana. Documentación: [Agentes de IA](docs/ia/README.md).
+IA-05 clasifica la intención y deriva a IA-01, IA-02, IA-03 o IA-04; registra su propia ejecución y la del agente destino. El enrutador no ejecuta acciones administrativas ni elude permisos. El rol solicitante solo puede utilizar IA-01 con fuentes marcadas como públicas; no accede a expedientes, documentos privados, historial interno ni sincronización de Drive. Proveedor Groq; modelo configurable `GROQ_MODEL` (por defecto `openai/gpt-oss-20b`). Cada agente reside en `backend/services/agents/` y registra usuario, agente, proveedor, modelo, estado, duración y tokens en `ejecuciones_ia`; no se guardan prompts completos. Las respuestas requieren supervisión humana. Documentación: [Agentes de IA](docs/ia/README.md).
 
 ## APIs y automatizaciones
 - Hacienda: `https://api.hacienda.go.cr/indicadores/tc/dolar`, consulta del tipo de cambio de referencia; no modifica avalúos.
@@ -106,7 +106,7 @@ workflows/
 ```
 
 ## Instalación local
-Requisitos: Node.js 22, npm, Git y proyecto Supabase. Crear base académica independiente para pruebas cuando sea posible. Para una instalación nueva aplicar migraciones `001`–`004`, seeders SQL ordenados, luego `005_governance.sql` para v0.10; en una base existente no repetir migraciones iniciales. Bucket privado `sig-zmt-documentos`, PDF/PNG/JPEG, límite 6 MB. Ver documentación específica.
+Requisitos: Node.js 22, npm, Git y proyecto Supabase. Crear base académica independiente para pruebas cuando sea posible. Para una instalación nueva aplicar migraciones `001`–`006` en orden y luego los seeders SQL ordenados. En una base existente que ya tiene `005_governance.sql`, ejecutar únicamente `006_sprint18_ai_public_router.sql`; no repetir migraciones anteriores. Bucket privado `sig-zmt-documentos`, PDF/PNG/JPEG, límite 6 MB. Ver documentación específica.
 
 ```bash
 cd backend
@@ -148,3 +148,40 @@ Cookies HttpOnly, SameSite Strict, HTTPS y Secure en producción; protección CS
 
 ## Autor
 Andrés Pérez Leiva — FWD Costa Rica, proyecto final Full Stack. 2026.
+
+## Sprint 18 — Correcciones, UX y agente inteligente
+- Administración: normalización de respuestas de API, protección ante `correo`/`permisos` ausentes y prevención de respuestas fuera de orden al cambiar de pestaña. Etiquetas de roles, catálogos y permisos presentadas en español sin modificar códigos internos.
+- Mapas: capa base OpenStreetMap visible desde la apertura del módulo, con centro inicial en Puntarenas y atribución al proveedor.
+- Exportaciones: CSV seguro frente a fórmulas de hoja de cálculo y ficha PDF imprimible para trámites, expedientes y predios. Se excluyen observaciones internas e historial no necesario de los reportes generados.
+- IA: IA-05 enruta consultas a uno de los cuatro agentes existentes, con verificación de permisos, confianza mínima y registros separados de enrutador y agente destino.
+- Solicitantes: acceso restringido a IA-01 y únicamente a fuentes con `acceso_publico=true`. La migración agrega `ia.publico`; las fuentes Drive permanecen privadas por defecto y solo se marcan públicas al sincronizar una carpeta previamente revisada y con `DRIVE_PUBLIC_KNOWLEDGE=true` en el backend.
+- Interfaz: lectura de privacidad y términos en diálogo accesible durante el registro, icono de accesibilidad tipo persona, logotipo en la barra lateral y limpieza del texto de recuperación no disponible en login.
+- La migración `database/migrations/006_sprint18_ai_public_router.sql` debe ejecutarse antes de probar IA-05 o el acceso RAG del solicitante en una base ya existente. Las fuentes Drive permanecen privadas por defecto; si una carpeta fue revisada como exclusivamente pública o ficticia, configure `DRIVE_PUBLIC_KNOWLEDGE=true` antes de sincronizarla. No use esta opción para carpetas mixtas o privadas.
+
+
+## Sprint 19 — Correcciones finales y cierre
+
+- Interfaz de IA: el usuario interactúa únicamente con IA-05; la selección del agente especializado queda a cargo del enrutador en backend. IA-01 a IA-04 permanecen como servicios internos.
+- Acceso a expedientes: la consulta del detalle requiere `expedientes.leer`. La información de personas vinculadas se incorpora únicamente cuando el usuario también tiene `personas.leer`; la falta de ese permiso no bloquea el detalle del expediente.
+- Detalles administrativos: normalización defensiva de las colecciones de personas, requisitos, historial y transiciones para evitar errores de renderizado cuando una respuesta no incluye una colección opcional.
+- Recuperación de interfaz: las vistas de detalle de expedientes y trámites cuentan con un límite de error de React que muestra una salida recuperable en vez de una pantalla vacía y registra el error técnico en la consola.
+- La información de detalle continúa sujeta a los permisos del backend. La pantalla de recuperación no reemplaza ni amplía la autorización del servidor.
+
+### Validación de cierre
+
+Después de aplicar los archivos de este incremento, ejecutar desde `backend`:
+
+```bash
+npm run test:integration
+npm run test:providers
+npm run test:ai
+```
+
+Y desde `frontend`:
+
+```bash
+npm run build
+npm run lint
+```
+
+La validación en el entorno desplegado debe incluir abrir un expediente y un trámite con cada rol autorizado, comprobar la pestaña de documentos y verificar que los usuarios sin `personas.leer` puedan consultar los datos generales del expediente sin recibir la lista de personas vinculadas. Mantener datos ficticios o públicos y no incluir credenciales en el repositorio.

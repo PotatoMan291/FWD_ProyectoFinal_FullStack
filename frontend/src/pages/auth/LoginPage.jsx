@@ -123,10 +123,6 @@ export default function LoginPage() {
           />
         </div>
 
-        <p className="text-right text-xs text-muted">
-          Recuperación de contraseña: próximamente disponible.
-        </p>
-
         <button
           type="submit"
           disabled={loading}
