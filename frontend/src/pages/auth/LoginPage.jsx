@@ -1,5 +1,5 @@
-import {notifyLogin} from "../../components/ui/Feedback";
-import { useState } from "react";
+import { notifyLogin } from "../../components/ui/Feedback";
+import { useEffect, useState } from "react";
 
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
@@ -8,6 +8,8 @@ import { ArrowRight, AlertCircle, LoaderCircle } from "lucide-react";
 import AuthLayout from "../../components/auth/AuthLayout";
 
 import PasswordInput from "../../components/auth/PasswordInput";
+import PolicyDialog from "../../components/ui/PolicyDialog";
+import { getPoliciesRequest } from "../../services/auth.service";
 
 import useAuth from "../../hooks/useAuth";
 
@@ -24,6 +26,22 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [policies, setPolicies] = useState([]);
+  const [activePolicy, setActivePolicy] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getPoliciesRequest()
+      .then((result) => {
+        if (active) setPolicies(Array.isArray(result?.data) ? result.data : []);
+      })
+      .catch(() => {
+        if (active) setPolicies([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -103,7 +121,7 @@ export default function LoginPage() {
               })
             }
             placeholder="correo@ejemplo.cr"
-            className="w-full border border-borde rounded-lg px-4 py-3"
+            className="w-full border border-borde rounded-lg px-4 py-3 bg-white text-slate-900 placeholder:text-slate-400"
           />
         </div>
 
@@ -152,8 +170,38 @@ export default function LoginPage() {
       <Link to="/estado" className="block text-center mt-6 text-xs text-muted">
         Consultar estado del sistema
       </Link>
-    <Link to="/recuperar" className="block text-center mt-4 text-turquesa underline text-sm">¿Olvidaste tu contraseña?</Link>
-    <Link to="/politicas" className="block text-center mt-4 text-turquesa underline text-sm">Política de privacidad y términos de uso</Link>
+      <Link
+        to="/recuperar"
+        className="block text-center mt-4 text-turquesa underline text-sm"
+      >
+        ¿Olvidaste tu contraseña?
+      </Link>
+      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+        {policies.length ? (
+          policies.map((policy) => (
+            <button
+              key={policy.id}
+              type="button"
+              onClick={() => setActivePolicy(policy)}
+              className="text-turquesa underline"
+            >
+              {policy.tipo === "privacidad"
+                ? "Política de privacidad"
+                : "Términos de uso"}
+            </button>
+          ))
+        ) : (
+          <Link to="/politicas" className="text-turquesa underline">
+            Política de privacidad y términos de uso
+          </Link>
+        )}
+      </div>
+      {activePolicy && (
+        <PolicyDialog
+          policy={activePolicy}
+          onClose={() => setActivePolicy(null)}
+        />
+      )}
     </AuthLayout>
   );
 }
